@@ -3,118 +3,70 @@
 import { useEffect, useRef, useState } from "react";
 import { ML_POR_BARRA } from "../dados.js";
 import { acessarCapsulasDoUsuario } from "../firebase/firebase.js";
-import { quantidadeEmEstoque } from "../utils/capsulas.js";
 
-// A escala de água impressa na tampa vai de 1 a 7 barras.
 const NIVEIS_DE_AGUA = [1, 2, 3, 4, 5, 6, 7];
-
-// Os valores com que o formulário abre.
-function valoresIniciais(capsula) {
-  if (!capsula) {
-    return {
-      nome: "",
-      categoria: "cafe",
-      temp: "quente",
-      passos: [{ rotulo: "Café", barras: 2 }],
-      estoque: "0",
-      nota: "",
-    };
-  }
-
-  let passos = capsula.passos || [];
-  if (passos.length === 0) {
-    passos = [{ rotulo: "Café", barras: 2 }];
-  }
-
-  return {
-    nome: capsula.nome || "",
-    categoria: capsula.categoria || "cafe",
-    temp: capsula.temp || "quente",
-    passos: passos,
-    estoque: String(quantidadeEmEstoque(capsula)),
-    nota: capsula.nota || "",
-  };
-}
+const SABOR_VAZIO = {
+  nome: "",
+  categoria: "cafe",
+  temp: "quente",
+  passos: [{ rotulo: "Café", barras: 2 }],
+  estoque: 0,
+  nota: "",
+};
 
 export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
-  // Esta janela nasce a cada abertura, então os useState sempre começam destes valores.
-  const inicial = valoresIniciais(capsula);
-  const [nome, setNome] = useState(inicial.nome);
-  const [categoria, setCategoria] = useState(inicial.categoria);
+  let inicial = SABOR_VAZIO;
+  if (capsula) inicial = capsula;
+
+  // Só o que muda o desenho da janela precisa de useState. Os outros campos (nome, tipo,
+  // estoque, observação) o navegador guarda sozinho, e o `salvar` lê todos de uma vez.
   const [temp, setTemp] = useState(inicial.temp);
   const [passos, setPassos] = useState(inicial.passos);
-  const [estoque, setEstoque] = useState(inicial.estoque);
-  const [nota, setNota] = useState(inicial.nota);
   const [salvando, setSalvando] = useState(false);
-  const [falhouAoSalvar, setFalhouAoSalvar] = useState(false);
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
 
-  // useRef guarda uma referência ao <dialog> de verdade da página, para chamar showModal().
+  // useRef aponta para o <dialog> da página, como um querySelector, para chamar showModal().
   const dialogo = useRef(null);
-
-  // Abre a janela assim que ela aparece na tela. O `if` evita abrir duas vezes.
   useEffect(() => {
     if (!dialogo.current.open) {
-      dialogo.current.showModal();
+      dialogo.current.showModal(); // abre com o fundo escurecido; Esc fecha
     }
   }, []);
 
-  // O React não deixa mudar um array guardado no useState: criamos um novo, com a mudança.
-  function mudarRotulo(indiceDoPasso, rotulo) {
+  // O React não percebe mudança dentro de um array: criamos um novo, trocando só um passo.
+  function mudarPasso(indiceDoPasso, passoNovo) {
     const novosPassos = passos.map((passo, indice) => {
-      if (indice !== indiceDoPasso) return passo;
-      return { rotulo: rotulo, barras: passo.barras };
-    });
-    setPassos(novosPassos);
-  }
-
-  function mudarBarras(indiceDoPasso, barras) {
-    const novosPassos = passos.map((passo, indice) => {
-      if (indice !== indiceDoPasso) return passo;
-      return { rotulo: passo.rotulo, barras: barras };
+      if (indice === indiceDoPasso) return passoNovo;
+      return passo;
     });
     setPassos(novosPassos);
   }
 
   // De 1 para 2 cápsulas: entra o leite antes. De 2 para 1: fica a segunda (café ou chocolate).
   function mudarQuantidadeDeCapsulas(quantidade) {
-    const primeira = passos[0];
-    const segunda = passos[1];
-    if (quantidade === 2 && !segunda) {
-      setPassos([
-        { rotulo: "Leite", barras: 4 },
-        { rotulo: primeira.rotulo, barras: Math.min(primeira.barras, 3) },
-      ]);
+    if (quantidade === 2 && passos.length === 1) {
+      setPassos([{ rotulo: "Leite", barras: 4 }, passos[0]]);
     }
-    if (quantidade === 1 && segunda) {
-      setPassos([segunda]);
+    if (quantidade === 1 && passos.length === 2) {
+      setPassos([passos[1]]);
     }
   }
 
   async function salvar(evento) {
     evento.preventDefault(); // não deixa o navegador recarregar a página
-    if (nome.trim() === "") return;
-
-    // Estoque entre 0 e 999; campo vazio ou inválido vira 0.
-    let estoqueNumero = parseInt(estoque, 10) || 0;
-    if (estoqueNumero < 0) estoqueNumero = 0;
-    if (estoqueNumero > 999) estoqueNumero = 999;
-
-    const passosLimpos = passos.map((passo) => {
-      return { rotulo: passo.rotulo.trim() || "Cápsula", barras: passo.barras };
-    });
-
+    // FormData lê os campos do formulário pelo `name` de cada um.
+    const campos = new FormData(evento.target);
     const dadosDoSabor = {
-      nome: nome.trim(),
-      categoria: categoria,
+      nome: campos.get("nome").trim(),
+      categoria: campos.get("categoria"),
       temp: temp,
-      passos: passosLimpos,
-      estoque: estoqueNumero,
-      nota: nota.trim(),
+      passos: passos,
+      estoque: Number(campos.get("estoque")),
+      nota: campos.get("nota").trim(),
     };
+    if (dadosDoSabor.nome === "") return; // o `required` deixa passar um nome só de espaços
 
     setSalvando(true);
-    setFalhouAoSalvar(false);
     try {
       const fichas = acessarCapsulasDoUsuario(idDoUsuario);
       if (capsula) {
@@ -122,10 +74,10 @@ export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
       } else {
         await fichas.criar(dadosDoSabor);
       }
-      fechar(); // o cartão novo aparece sozinho: o observar do useCapsulas avisa
+      fechar(); // o cartão aparece sozinho: o observar do useCapsulas avisa
     } catch (erro) {
       console.warn(erro);
-      setFalhouAoSalvar(true);
+      alert("Não deu para salvar. Tente de novo.");
       setSalvando(false);
     }
   }
@@ -143,6 +95,7 @@ export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
       fechar();
     } catch (erro) {
       console.warn(erro);
+      alert("Não deu para excluir. Tente de novo.");
       setSalvando(false);
     }
   }
@@ -150,15 +103,18 @@ export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
   let titulo = "Nova cápsula";
   if (capsula) titulo = "Editar cápsula";
 
-  let textoDoSalvar = "Salvar";
-  if (falhouAoSalvar) textoDoSalvar = "Não salvou. Tente de novo";
+  let corDasBarras = "steps hot-c";
+  if (temp === "frio") corDasBarras = "steps cold-c";
 
-  let classesDosPassos = "steps hot-c";
-  if (temp === "frio") classesDosPassos = "steps cold-c";
+  let classesDoExcluir = "btn danger";
+  let textoDoExcluir = "Excluir";
+  if (confirmandoExclusao) {
+    classesDoExcluir = "btn danger armed";
+    textoDoExcluir = "Toque de novo para excluir";
+  }
 
-  const temDuasCapsulas = passos.length > 1;
-
-  // `ref={dialogo}` liga o useRef a este <dialog>. `onClose` roda também quando a pessoa aperta Esc.
+  // `defaultValue`: o valor com que o campo abre; depois, quem guarda o que foi digitado é o navegador.
+  // `onClose` roda quando a janela fecha, inclusive pelo Esc.
   return (
     <dialog ref={dialogo} onClose={fechar}>
       <form className="dlg" onSubmit={salvar}>
@@ -172,19 +128,19 @@ export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
         <label className="field">
           <span className="label">Nome do sabor</span>
           <input
+            name="nome"
             type="text"
             required
             maxLength={60}
             placeholder="Ex.: Cappuccino"
-            value={nome}
-            onChange={(evento) => setNome(evento.target.value)}
+            defaultValue={inicial.nome}
           />
         </label>
 
         <div className="row2">
           <label className="field">
             <span className="label">Tipo</span>
-            <select value={categoria} onChange={(evento) => setCategoria(evento.target.value)}>
+            <select name="categoria" defaultValue={inicial.categoria}>
               <option value="cafe">Café puro</option>
               <option value="leite">Café com leite</option>
               <option value="choco">Chocolate</option>
@@ -214,14 +170,14 @@ export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
           <div className="seg" role="group" aria-label="Cápsulas por bebida">
             <button
               type="button"
-              aria-pressed={!temDuasCapsulas}
+              aria-pressed={passos.length === 1}
               onClick={() => mudarQuantidadeDeCapsulas(1)}
             >
               1 cápsula
             </button>
             <button
               type="button"
-              aria-pressed={temDuasCapsulas}
+              aria-pressed={passos.length === 2}
               onClick={() => mudarQuantidadeDeCapsulas(2)}
             >
               2 cápsulas
@@ -229,15 +185,14 @@ export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
           </div>
         </div>
 
-        <div className={classesDosPassos}>
+        <div className={corDasBarras}>
           {passos.map((passo, indice) => (
             <PassoNoEditor
               key={indice}
               passo={passo}
               indice={indice}
-              temDuasCapsulas={temDuasCapsulas}
-              mudarRotulo={mudarRotulo}
-              mudarBarras={mudarBarras}
+              temDuasCapsulas={passos.length === 2}
+              mudarPasso={mudarPasso}
             />
           ))}
         </div>
@@ -246,36 +201,40 @@ export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
           <label className="field">
             <span className="label">Bebidas em estoque</span>
             <input
+              name="estoque"
               type="number"
+              required
               min={0}
               max={999}
-              value={estoque}
-              onChange={(evento) => setEstoque(evento.target.value)}
+              defaultValue={inicial.estoque}
             />
           </label>
           <label className="field">
             <span className="label">Observação</span>
             <input
+              name="nota"
               type="text"
               maxLength={120}
               placeholder="Ex.: fica melhor com menos água"
-              value={nota}
-              onChange={(evento) => setNota(evento.target.value)}
+              defaultValue={inicial.nota}
             />
           </label>
         </div>
 
         <div className="dlg-foot">
           {capsula && (
-            <BotaoExcluir
-              confirmando={confirmandoExclusao}
-              desligado={salvando}
-              excluir={excluir}
-            />
+            <button
+              type="button"
+              className={classesDoExcluir}
+              disabled={salvando}
+              onClick={excluir}
+            >
+              {textoDoExcluir}
+            </button>
           )}
           <span></span>
           <button type="submit" className="btn primary" disabled={salvando}>
-            {textoDoSalvar}
+            Salvar
           </button>
         </div>
       </form>
@@ -283,14 +242,10 @@ export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
   );
 }
 
-// O bloco de uma cápsula no formulário: o nome dela e as barras de água.
-function PassoNoEditor({ passo, indice, temDuasCapsulas, mudarRotulo, mudarBarras }) {
+// O bloco de uma cápsula: o nome dela e as barras de água.
+function PassoNoEditor({ passo, indice, temDuasCapsulas, mudarPasso }) {
   let titulo = "Cápsula";
-  let exemplo = "Café";
-  if (temDuasCapsulas) {
-    titulo = `${indice + 1}ª cápsula`;
-    if (indice === 0) exemplo = "Leite";
-  }
+  if (temDuasCapsulas) titulo = `${indice + 1}ª cápsula`;
 
   return (
     <div className="step-edit">
@@ -298,10 +253,12 @@ function PassoNoEditor({ passo, indice, temDuasCapsulas, mudarRotulo, mudarBarra
         <span className="label">{titulo}</span>
         <input
           type="text"
+          required
           maxLength={30}
-          placeholder={exemplo}
           value={passo.rotulo}
-          onChange={(evento) => mudarRotulo(indice, evento.target.value)}
+          onChange={(evento) =>
+            mudarPasso(indice, { rotulo: evento.target.value, barras: passo.barras })
+          }
         />
       </label>
       <div className="field">
@@ -313,7 +270,7 @@ function PassoNoEditor({ passo, indice, temDuasCapsulas, mudarRotulo, mudarBarra
               type="button"
               className={nivel <= passo.barras ? "on" : ""}
               aria-pressed={nivel === passo.barras}
-              onClick={() => mudarBarras(indice, nivel)}
+              onClick={() => mudarPasso(indice, { rotulo: passo.rotulo, barras: nivel })}
             >
               {nivel}
             </button>
@@ -321,21 +278,5 @@ function PassoNoEditor({ passo, indice, temDuasCapsulas, mudarRotulo, mudarBarra
         </div>
       </div>
     </div>
-  );
-}
-
-// "Excluir" muda de cara no primeiro toque, para a pessoa confirmar com o segundo.
-function BotaoExcluir({ confirmando, desligado, excluir }) {
-  let classes = "btn danger";
-  let texto = "Excluir";
-  if (confirmando) {
-    classes = "btn danger armed";
-    texto = "Toque de novo para excluir";
-  }
-
-  return (
-    <button type="button" className={classes} disabled={desligado} onClick={excluir}>
-      {texto}
-    </button>
   );
 }
