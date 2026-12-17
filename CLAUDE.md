@@ -22,7 +22,8 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - Firebase pronto: projeto criado, login Google ativado, Firestore em `southamerica-east1` no modo produção e regras publicadas no console.
 - **v2, passo 1** (regras do projeto): concluído.
 - **v2, passo 2** (esqueleto Vite + React): concluído, login testado. Vite 8.4.4, React 19.3.1 e Firebase 13.5.1 pelo npm.
-- **v2, passo 3a** (login e catálogo só de leitura): entregue, aguardando conferência. Os botões do cartão e a troca de máquina entram no 3b; editor e lista pronta, no 3c. `src/styles/styles.css` é cópia de `css/styles.css` e sai no passo 5. O app antigo fica em `legado/index.html`, `css/` e `js/` como referência e sai no passo 3c.
+- **v2, passo 3a** (login e catálogo só de leitura): concluído, com o código React simplificado para leitura.
+- **v2, passo 3b** (−, +, "Fazer uma" e troca da máquina): entregue, aguardando conferência. Editor, botão "Editar" e lista pronta entram no 3c. `src/styles/styles.css` é cópia de `css/styles.css` e sai no passo 5. O app antigo fica em `legado/index.html`, `css/` e `js/` como referência e sai no passo 3c.
 - O Firebase subiu da 12.4.0 (MVP) para a 13.5.1 para zerar o `npm audit` (falhas no `@grpc/grpc-js`). Ele declara Node 24.12 ou mais novo: com o Node 22 o `npm install` mostra avisos `EBADENGINE`, mas o build funciona.
 - Repositório: https://github.com/dancarvalhodev/gerenciador-de-capsulas, branch principal `master`.
 

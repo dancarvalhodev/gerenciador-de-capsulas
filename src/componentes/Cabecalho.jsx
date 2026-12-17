@@ -1,5 +1,5 @@
 // O topo da página. Sem `usuario`, mostra só o título.
-import { sairDaConta } from "../firebase/firebase.js";
+import { sairDaConta, salvarPreferencias } from "../firebase/firebase.js";
 
 export default function Cabecalho({ usuario, maquina }) {
   return (
@@ -11,13 +11,23 @@ export default function Cabecalho({ usuario, maquina }) {
           “Fazer uma” para descontar do estoque.
         </p>
       </div>
-      {usuario && <Conta email={usuario.email} maquina={maquina} />}
+      {usuario && <Conta email={usuario.email} idDoUsuario={usuario.uid} maquina={maquina} />}
     </header>
   );
 }
 
 // A máquina escolhida, o e-mail e o botão "Sair".
-function Conta({ email, maquina }) {
+function Conta({ email, idDoUsuario, maquina }) {
+  // Só grava na gaveta. A tela muda porque o usePreferencias observa a gaveta, e o
+  // Firebase avisa na hora, neste aparelho, antes mesmo de a gravação chegar ao servidor.
+  async function trocarMaquina(evento) {
+    try {
+      await salvarPreferencias(idDoUsuario, { maquina: evento.target.value });
+    } catch (erro) {
+      console.warn(erro);
+    }
+  }
+
   // Não precisa trocar a tela aqui: o porteiro avisa o useLogin, e o App faz isso.
   async function sair() {
     try {
@@ -31,7 +41,7 @@ function Conta({ email, maquina }) {
     <div className="conta">
       <label className="machine">
         <span className="label">Sua máquina</span>
-        <select value={maquina} disabled>
+        <select value={maquina} onChange={trocarMaquina}>
           <option value="auto">Com seletor de nível (Mini Me, Genio S, Infinissima Touch…)</option>
           <option value="manual">Manual (Piccolo XS, Oblo, Esperta, Infinissima…)</option>
         </select>

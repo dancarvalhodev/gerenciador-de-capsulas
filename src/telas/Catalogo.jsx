@@ -24,6 +24,7 @@ export default function Catalogo({ idDoUsuario, maquina }) {
         filtro={filtro}
         busca={busca}
         maquina={maquina}
+        idDoUsuario={idDoUsuario}
       />
       <p className="fine">
         As barras vêm da tampa de cada cápsula (escala de 1 a 7). Os valores da lista pronta são
@@ -34,7 +35,7 @@ export default function Catalogo({ idDoUsuario, maquina }) {
   );
 }
 
-function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina }) {
+function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina, idDoUsuario }) {
   // Primeiro, os casos em que não há cartões para mostrar.
   if (falhou) {
     return <Aviso texto="Não deu para carregar seu catálogo. Recarregue a página." />;
@@ -58,7 +59,12 @@ function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina }) {
   return (
     <div className="grid">
       {visiveis.map((capsula) => (
-        <CartaoDoSabor key={capsula.id} capsula={capsula} maquina={maquina} />
+        <CartaoDoSabor
+          key={capsula.id}
+          capsula={capsula}
+          maquina={maquina}
+          idDoUsuario={idDoUsuario}
+        />
       ))}
     </div>
   );

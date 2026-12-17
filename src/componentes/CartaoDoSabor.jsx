@@ -1,12 +1,39 @@
-// O cartão de um sabor. Só mostra o que recebe; não guarda nada.
+// O cartão de um sabor: mostra como preparar e tem os botões −, + e "Fazer uma".
+import { useState } from "react";
 import { ML_POR_BARRA, NOMES_DAS_CATEGORIAS } from "../dados.js";
+import { acessarCapsulasDoUsuario, somarNoArmario } from "../firebase/firebase.js";
 import { estaAcabando, quantidadeEmEstoque } from "../utils/capsulas.js";
 
 // A escala de água impressa na tampa vai de 1 a 7 barras.
 const NIVEIS_DE_AGUA = [1, 2, 3, 4, 5, 6, 7];
 
-export default function CartaoDoSabor({ capsula, maquina }) {
+export default function CartaoDoSabor({ capsula, maquina, idDoUsuario }) {
+  // Cada cartão tem o seu `gravando`: enquanto um grava, os outros continuam livres.
+  const [gravando, setGravando] = useState(false);
+
+  // Pede ao armário para somar `variacao` no estoque desta ficha (+1 ou -1).
+  async function mudarEstoque(variacao) {
+    setGravando(true); // desliga os botões para evitar clique duplo
+    try {
+      const fichas = acessarCapsulasDoUsuario(idDoUsuario);
+      await fichas.atualizar(capsula.id, { estoque: somarNoArmario(variacao) });
+    } catch (erro) {
+      console.warn(erro);
+    }
+    // Não precisa mudar o número aqui: o observar do useCapsulas avisa e a tela é redesenhada.
+    setGravando(false);
+  }
+
+  function tirarUma() {
+    mudarEstoque(-1);
+  }
+
+  function somarUma() {
+    mudarEstoque(1);
+  }
+
   const estoque = quantidadeEmEstoque(capsula);
+  const esgotado = estoque === 0;
   const categoria = NOMES_DAS_CATEGORIAS[capsula.categoria] || "Outro";
   const passos = capsula.passos || [];
   const temDuasCapsulas = passos.length > 1;
@@ -16,7 +43,7 @@ export default function CartaoDoSabor({ capsula, maquina }) {
   let classes = "card";
   if (gelada) classes += " cold-c";
   else classes += " hot-c";
-  if (estoque === 0) classes += " out";
+  if (esgotado) classes += " out";
 
   return (
     <article className={classes}>
@@ -51,9 +78,36 @@ export default function CartaoDoSabor({ capsula, maquina }) {
 
       <div className="card-foot">
         <div className="stock">
+          {/* onClick recebe a função sem (): o React a chama quando houver o clique. */}
+          <button
+            type="button"
+            aria-label={`Diminuir estoque de ${capsula.nome}`}
+            disabled={esgotado || gravando}
+            onClick={tirarUma}
+          >
+            −
+          </button>
           <output>
             <b>{estoque}</b> {estoque === 1 ? "bebida" : "bebidas"}
           </output>
+          <button
+            type="button"
+            aria-label={`Aumentar estoque de ${capsula.nome}`}
+            disabled={gravando}
+            onClick={somarUma}
+          >
+            +
+          </button>
+        </div>
+        <div className="actions">
+          <button
+            type="button"
+            className="btn primary"
+            disabled={esgotado || gravando}
+            onClick={tirarUma}
+          >
+            Fazer uma
+          </button>
         </div>
       </div>
     </article>
