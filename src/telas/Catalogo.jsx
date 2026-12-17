@@ -1,7 +1,8 @@
-// A tela principal: dica, resumo, filtros e os cartões.
+// A tela principal: dica, resumo, filtros, os cartões e a janela do editor.
 import { useState } from "react";
 import CartaoDoSabor from "../componentes/CartaoDoSabor.jsx";
 import DicaDaMaquina from "../componentes/DicaDaMaquina.jsx";
+import EditorDeCapsula from "../componentes/EditorDeCapsula.jsx";
 import Filtros from "../componentes/Filtros.jsx";
 import Resumo from "../componentes/Resumo.jsx";
 import { useCapsulas } from "../hooks/useCapsulas.js";
@@ -11,13 +12,35 @@ export default function Catalogo({ idDoUsuario, maquina }) {
   const { capsulas, falhou } = useCapsulas(idDoUsuario);
   const [filtro, setFiltro] = useState("todas");
   const [busca, setBusca] = useState("");
+  const [editorAberto, setEditorAberto] = useState(false);
+  const [capsulaEmEdicao, setCapsulaEmEdicao] = useState(null); // null = criando uma nova
 
-  // O filtro e a busca moram aqui porque a lista de cartões depende deles.
+  function abrirNovaCapsula() {
+    setCapsulaEmEdicao(null);
+    setEditorAberto(true);
+  }
+
+  function abrirEdicao(capsula) {
+    setCapsulaEmEdicao(capsula);
+    setEditorAberto(true);
+  }
+
+  function fecharEditor() {
+    setEditorAberto(false);
+  }
+
+  // O filtro, a busca e o editor moram aqui porque a lista de cartões depende deles.
   return (
     <main className="app">
       <DicaDaMaquina maquina={maquina} />
       <Resumo capsulas={capsulas} />
-      <Filtros filtro={filtro} setFiltro={setFiltro} busca={busca} setBusca={setBusca} />
+      <Filtros
+        filtro={filtro}
+        setFiltro={setFiltro}
+        busca={busca}
+        setBusca={setBusca}
+        abrirNovaCapsula={abrirNovaCapsula}
+      />
       <ListaDeCartoes
         capsulas={capsulas}
         falhou={falhou}
@@ -25,7 +48,16 @@ export default function Catalogo({ idDoUsuario, maquina }) {
         busca={busca}
         maquina={maquina}
         idDoUsuario={idDoUsuario}
+        abrirEdicao={abrirEdicao}
       />
+      {/* Fechado, o editor nem existe: cada abertura começa do zero, com os dados certos. */}
+      {editorAberto && (
+        <EditorDeCapsula
+          capsula={capsulaEmEdicao}
+          idDoUsuario={idDoUsuario}
+          fechar={fecharEditor}
+        />
+      )}
       <p className="fine">
         As barras vêm da tampa de cada cápsula (escala de 1 a 7). Os valores da lista pronta são
         sugestões; se a tampa disser outra coisa, edite o cartão. Os ml são aproximados, cerca de 30
@@ -35,7 +67,7 @@ export default function Catalogo({ idDoUsuario, maquina }) {
   );
 }
 
-function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina, idDoUsuario }) {
+function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina, idDoUsuario, abrirEdicao }) {
   // Primeiro, os casos em que não há cartões para mostrar.
   if (falhou) {
     return <Aviso texto="Não deu para carregar seu catálogo. Recarregue a página." />;
@@ -64,6 +96,7 @@ function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina, idDoUsuario 
           capsula={capsula}
           maquina={maquina}
           idDoUsuario={idDoUsuario}
+          abrirEdicao={abrirEdicao}
         />
       ))}
     </div>

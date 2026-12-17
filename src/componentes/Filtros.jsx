@@ -1,4 +1,4 @@
-// Os botões de filtro e o campo de busca.
+// A barra acima dos cartões: botões de filtro, campo de busca e "Nova cápsula".
 const FILTROS = [
   { valor: "todas", texto: "Todas" },
   { valor: "cafe", texto: "Café puro" },
@@ -10,7 +10,7 @@ const FILTROS = [
 ];
 
 // Os valores e os `set...` vêm do Catalogo: este componente mostra e avisa, mas não guarda nada.
-export default function Filtros({ filtro, setFiltro, busca, setBusca }) {
+export default function Filtros({ filtro, setFiltro, busca, setBusca, abrirNovaCapsula }) {
   return (
     <div className="toolbar">
       <div className="chips" role="group" aria-label="Filtrar">
@@ -34,6 +34,9 @@ export default function Filtros({ filtro, setFiltro, busca, setBusca }) {
         value={busca}
         onChange={(evento) => setBusca(evento.target.value)}
       />
+      <button type="button" className="btn primary" onClick={abrirNovaCapsula}>
+        Nova cápsula
+      </button>
     </div>
   );
 }

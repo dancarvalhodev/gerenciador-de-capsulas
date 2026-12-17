@@ -139,9 +139,11 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
 
    ✅ **3a. Login e catálogo só de leitura:** hooks `useLogin`, `useCapsulas`, `usePreferencias`; componentes de cabeçalho, resumo, filtros, busca e cartão. Ordem (esgotados no fim) e filtros iguais ao `app.js`.
 
-   **3b. Ações do catálogo** (entregue, aguardando conferência): "Fazer uma", `−`, `+` (com `increment`, botões do cartão desabilitados enquanto grava), troca da máquina (sincronizando pelo `users/{uid}`).
+   ✅ **3b. Ações do catálogo:** "Fazer uma", `−`, `+` (com `increment`, botões do cartão desabilitados enquanto grava), troca da máquina (sincronizando pelo `users/{uid}`).
 
-   **3c. Editor e lista pronta:** diálogos de nova cápsula / editar / excluir (com a confirmação em dois toques) e "Adicionar da lista". Depois disso, apagar `js/`, `css/` e `legado/`.
+   **3c. Editor** (entregue, aguardando conferência): diálogo de nova cápsula / editar / excluir (com a confirmação em dois toques), com os botões "Nova cápsula" e "Editar".
+
+   **3d. Lista pronta e limpeza:** diálogo "Adicionar da lista" (inclusive o botão do catálogo vazio). Depois disso, apagar `js/`, `css/` e `legado/`.
    - Conferir a lista de testes do passo 6 do MVP, agora no `npm run dev`.
 
 4. **Deploy por GitHub Actions:**

@@ -7,7 +7,7 @@ import { estaAcabando, quantidadeEmEstoque } from "../utils/capsulas.js";
 // A escala de água impressa na tampa vai de 1 a 7 barras.
 const NIVEIS_DE_AGUA = [1, 2, 3, 4, 5, 6, 7];
 
-export default function CartaoDoSabor({ capsula, maquina, idDoUsuario }) {
+export default function CartaoDoSabor({ capsula, maquina, idDoUsuario, abrirEdicao }) {
   // Cada cartão tem o seu `gravando`: enquanto um grava, os outros continuam livres.
   const [gravando, setGravando] = useState(false);
 
@@ -30,6 +30,11 @@ export default function CartaoDoSabor({ capsula, maquina, idDoUsuario }) {
 
   function somarUma() {
     mudarEstoque(1);
+  }
+
+  // Quem abre a janela é o Catalogo; o cartão só avisa qual sabor foi clicado.
+  function editar() {
+    abrirEdicao(capsula);
   }
 
   const estoque = quantidadeEmEstoque(capsula);
@@ -100,6 +105,9 @@ export default function CartaoDoSabor({ capsula, maquina, idDoUsuario }) {
           </button>
         </div>
         <div className="actions">
+          <button type="button" className="btn" onClick={editar}>
+            Editar
+          </button>
           <button
             type="button"
             className="btn primary"
