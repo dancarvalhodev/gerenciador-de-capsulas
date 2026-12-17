@@ -15,10 +15,14 @@ Catálogo pessoal de cápsulas Nescafé Dolce Gusto: como preparar cada sabor (q
 As barras da lista pronta são **sugestões**, não dados oficiais. Confira a tampa da cápsula e edite o cartão se for diferente.
 
 ## Rodar no seu computador
+A versão 2, em React, está em construção na branch `refactoring/v2`. Com o Node 24.12 ou mais novo instalado (o 22 também funciona, com avisos na instalação), rode na pasta do projeto:
 ```bash
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
-Rode na pasta do projeto e abra `http://localhost:8000`. Abrir o `index.html` direto, sem o servidor, não funciona: os arquivos de JavaScript e o login do Google precisam de um endereço `http://`.
+Abra `http://localhost:5173/gerenciador-de-capsulas/`. O `npm install` só é necessário na primeira vez ou quando as dependências mudarem.
+
+Para comparar com a versão antiga, rode `python3 -m http.server 8000` e abra `http://localhost:8000/legado/`.
 
 ## Documentação
 - [O Firebase deste app](docs/firebase.md): login, regras de segurança e onde os dados ficam, explicados com analogias.

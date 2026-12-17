@@ -9,7 +9,7 @@ O plano do MVP (`mvp-github-pages-firebase.md`) fica como histórico. A partir d
 | Tema | Decisão |
 | --- | --- |
 | Framework | **React 19 + Vite**, em **JavaScript** (sem TypeScript). |
-| Dependências | Via **npm**, versões fixas no `package-lock.json`. Firebase pelo pacote `firebase` (mesma versão 12.4.0 do MVP), não mais pela CDN. |
+| Dependências | Via **npm**, versões fixas no `package-lock.json`. Firebase pelo pacote `firebase`, não mais pela CDN, na versão **13.5.1** (a 12.4.0 do MVP tinha falhas apontadas pelo `npm audit`). |
 | Estilo | CSS puro com tokens em variáveis (`src/styles/tokens.css`), um arquivo de CSS por componente quando fizer sentido. Sem Tailwind, sem biblioteca de componentes. |
 | Hospedagem | Continua no **GitHub Pages**, mesma URL. O deploy passa a ser por **GitHub Actions**: a cada push na `master`, o Action roda `npm ci && npm run build` e publica a pasta `dist/`. |
 | Caminho base | `base: "/gerenciador-de-capsulas/"` no `vite.config.js` (o site mora numa subpasta do `github.io`). |
@@ -121,16 +121,16 @@ match /historico/{id} {
 Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao importar: sabor com o mesmo nome (sem diferenciar maiúsculas) é **substituído**; nome novo é **criado**; o resto do catálogo não é mexido. Antes de gravar, a tela mostra "X novos, Y substituídos" e pede confirmação.
 
 ## Passos
-1. **Atualizar as regras do projeto** (só documentação, nada de código) (entregue, aguardando conferência):
+1. ✅ **Atualizar as regras do projeto** (só documentação, nada de código):
    - No `CLAUDE.md`, trocar "Sem build e sem npm" pelas decisões deste plano (Vite + React em JS, npm com versões fixas, deploy por Actions), apontar o "Plano atual" para este arquivo e atualizar "Estado atual", estrutura e comandos.
    - No plano do MVP, uma linha no topo dizendo que ele foi concluído e que o plano atual é este.
    - Conferir com o dev o texto novo do `CLAUDE.md` antes de seguir.
 
-2. **Esqueleto Vite + React**, sem mexer no app antigo:
+2. **Esqueleto Vite + React**, sem mexer no app antigo (entregue, aguardando conferência):
    - `npm create vite@latest` com o template `react` (JavaScript), adaptado à raiz do repositório. O `index.html` antigo vai para `legado/index.html` só durante a migração, para servir de referência.
    - `vite.config.js` com `base: "/gerenciador-de-capsulas/"`.
    - `.gitignore` ganha `node_modules/` e `dist/`.
-   - Instalar `firebase@12.4.0`. Copiar `firebase-config.js`, `firebase.js` e `dados.js` para `src/`, trocando só os imports da CDN pelos do pacote.
+   - Instalar `firebase@13.5.1`. Copiar `firebase-config.js`, `firebase.js` e `dados.js` para `src/`, trocando só os imports da CDN pelos do pacote.
    - Tela mínima: botão "Entrar com Google" e, logado, o e-mail e quantas cápsulas a conta tem. Isso prova que login e Firestore funcionam pelo npm.
    - Conferir: `npm run dev` abre em `http://localhost:5173/gerenciador-de-capsulas/` e o login funciona. Antes, o dev inclui `http://localhost:5173/*` na restrição da chave no Google Cloud.
 
@@ -144,7 +144,7 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
    - Conferir a lista de testes do passo 6 do MVP, agora no `npm run dev`.
 
 4. **Deploy por GitHub Actions:**
-   - Criar `.github/workflows/deploy.yml` com o fluxo oficial (`actions/checkout`, `actions/setup-node` com cache de npm, `npm ci`, `npm run build`, `actions/upload-pages-artifact` com `dist/`, `actions/deploy-pages`), disparado por push na `master`.
+   - Criar `.github/workflows/deploy.yml` com o fluxo oficial (`actions/checkout`, `actions/setup-node` com Node 24 (exigido pelo Firebase 13) e cache de npm, `npm ci`, `npm run build`, `actions/upload-pages-artifact` com `dist/`, `actions/deploy-pages`), disparado por push na `master`.
    - O dev muda, em Settings → Pages, a fonte de "Deploy from a branch" para **"GitHub Actions"**.
    - Conferir: o Action fica verde, o site abre na mesma URL e o login funciona no endereço publicado.
 

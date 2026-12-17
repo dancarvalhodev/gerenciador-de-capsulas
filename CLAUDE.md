@@ -9,7 +9,7 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 
 ## Regras de trabalho
 - **MVP sempre.** Faça o mínimo que entrega o objetivo. Ideias extras vão para o "Roadmap" no plano, não para o código.
-- **Vite + React 19, em JavaScript** (sem TypeScript). Dependências via **npm**, com versões fixas no `package-lock.json`; só entram as previstas no plano (Firebase 12.4.0 pelo pacote `firebase`, `vite-plugin-pwa`). Sem Tailwind, sem biblioteca de componentes e sem roteador. Fontes pelo Google Fonts.
+- **Vite + React 19, em JavaScript** (sem TypeScript). Dependências via **npm**, com versões fixas no `package-lock.json`; só entram as previstas no plano (Firebase 13.5.1 pelo pacote `firebase`, `vite-plugin-pwa`). Sem Tailwind, sem biblioteca de componentes e sem roteador. Fontes pelo Google Fonts.
 - **CSS puro**, com tokens em variáveis (`src/styles/tokens.css`) e um arquivo por componente quando fizer sentido. Não colocar `<style>` nem `<script>` inline no HTML.
 - **Arquivos separados por assunto** em `src/` (veja "Arquitetura"). Só `src/firebase/firebase.js` importa o SDK do Firebase.
 - **Código legível para quem não conhece Firebase.** Nomes em português que dizem a ação (`entrarComGoogle`, `observarPreferencias`, `quantidadeEmEstoque`), sem abreviações de uma letra fora de callbacks curtos. Comentários curtos, de uma linha: o *porquê* e as chamadas ao Firebase, usando a analogia casa / porteiro / armário / gaveta / ficha. Explicações longas ficam em `docs/` (`docs/firebase.md` tem a tabela da analogia; `docs/como-o-app-funciona.md`, o caminho de um clique). Ao mudar um comportamento documentado, atualize o documento junto.
@@ -20,7 +20,9 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 ## Estado atual
 - **MVP entregue** e testado (Firefox, site publicado): https://dancarvalhodev.github.io/gerenciador-de-capsulas/. Cada push na `master` atualiza o site (hoje, "Deploy from a branch", pasta raiz).
 - Firebase pronto: projeto criado, login Google ativado, Firestore em `southamerica-east1` no modo produção e regras publicadas no console.
-- **v2, passo 1** (regras do projeto): entregue, aguardando conferência. O código ainda é o do MVP: `index.html`, `css/` e `js/` (`app.js`, `firebase.js`, `firebase-config.js`, `dados.js`, `html.js`). Eles só saem no passo 3c; até lá servem de referência.
+- **v2, passo 1** (regras do projeto): concluído.
+- **v2, passo 2** (esqueleto Vite + React): entregue, aguardando conferência. Vite 8.4.4, React 19.3.1 e Firebase 13.5.1 pelo npm; `src/App.jsx` é uma tela mínima (login, e-mail, número de cápsulas, "Sair"). O app antigo fica em `legado/index.html`, `css/` e `js/` como referência e sai no passo 3c.
+- O Firebase subiu da 12.4.0 (MVP) para a 13.5.1 para zerar o `npm audit` (falhas no `@grpc/grpc-js`). Ele declara Node 24.12 ou mais novo: com o Node 22 o `npm install` mostra avisos `EBADENGINE`, mas o build funciona.
 - Repositório: https://github.com/dancarvalhodev/gerenciador-de-capsulas, branch principal `master`.
 
 ## Arquitetura (alvo da v2)
@@ -51,11 +53,11 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **O usuário não conhece Firebase.** Ao explicar qualquer coisa do Firebase, use português simples, sem jargão, com analogias e um passo de cada vez (veja o critério no passo 2 do plano do MVP).
 
 ## Formatação
-- Prettier com `.prettierrc` (largura 100): `npx --yes prettier@3.3.3 --write index.html css js` (a partir do passo 2, incluir `src`). Não vira dependência do projeto.
+- Prettier com `.prettierrc` (largura 100): `npx --yes prettier@3.3.3 --write index.html vite.config.js src`. Não vira dependência do projeto.
 - `LISTA_PRONTA` em `dados.js` usa `// prettier-ignore` para manter um sabor por linha.
 
 ## Rodar e testar
-- App antigo, até o passo 2: `python3 -m http.server 8000` na raiz e abrir `http://localhost:8000`.
-- v2, a partir do passo 2: `npm install`, `npm run dev` e abrir `http://localhost:5173/gerenciador-de-capsulas/`. `npm run build` gera a pasta `dist/`.
+- App antigo, para comparar até o passo 3c: `python3 -m http.server 8000` na raiz e abrir `http://localhost:8000/legado/`.
+- v2: `npm install`, `npm run dev` e abrir `http://localhost:5173/gerenciador-de-capsulas/`. `npm run build` gera a pasta `dist/`.
 - Deploy, a partir do passo 4: GitHub Actions roda `npm ci` e `npm run build` a cada push na `master` e publica a `dist/`.
 - Não há testes automatizados. Verifique no navegador: login/logout, adicionar pela lista, editar/excluir, "Fazer uma" e −/+, sincronização entre duas abas, filtros e busca, modo da máquina, tema escuro, largura de 375 px.
