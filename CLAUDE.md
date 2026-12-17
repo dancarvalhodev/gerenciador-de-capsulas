@@ -1,58 +1,61 @@
 # CLAUDE.md
 
 ## Projeto
-"Minhas Cápsulas": catálogo pessoal de cápsulas Dolce Gusto (como preparar cada uma + estoque). Site estático no **GitHub Pages**, dados no **Firebase Firestore** com login Google, sincronizando entre aparelhos. Interface e código em **português (pt-BR)**.
+"Minhas Cápsulas": catálogo pessoal de cápsulas Dolce Gusto (como preparar cada uma + estoque). Site no **GitHub Pages**, dados no **Firebase Firestore** com login Google, sincronizando entre aparelhos. Interface e código em **português (pt-BR)**.
 
-Plano atual: [`.claude/plans/mvp-github-pages-firebase.md`](.claude/plans/mvp-github-pages-firebase.md). Leia antes de implementar e mantenha-o atualizado quando uma decisão mudar.
+O MVP (HTML, CSS e JS puros) está no ar. A **v2** em andamento migra o app para **Vite + React**, com visual neo-brutalista, PWA, backup em JSON, desfazer e histórico de consumo.
+
+Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react-pwa-brutalista.md). Leia antes de implementar e mantenha-o atualizado quando uma decisão mudar. O plano do MVP ([`mvp-github-pages-firebase.md`](.claude/plans/mvp-github-pages-firebase.md)) está concluído e fica como histórico.
 
 ## Regras de trabalho
 - **MVP sempre.** Faça o mínimo que entrega o objetivo. Ideias extras vão para o "Roadmap" no plano, não para o código.
-- **Sem build e sem npm.** HTML, CSS e JS vanilla. Única dependência externa: Firebase JS SDK modular via CDN do gstatic, com versão fixa, e Google Fonts.
-- **Arquivos separados por categoria** (módulos ES, sem build): marcação em `index.html` (na raiz, porque o GitHub Pages abre o `index.html` da raiz), estilos em `css/styles.css`, regras de segurança em `firebase/firestore.rules` e o JS em `js/`, dividido por assunto (config em `js/firebase-config.js`):
-  - `firebase.js`: único lugar que importa o SDK (login, preferências em `users/{uid}`, `acessarCapsulasDoUsuario`);
-  - `dados.js`: constantes e a lista pronta `LISTA_PRONTA`;
-  - `html.js`: funções puras que montam HTML (`escaparHTML`, `cartaoDoSaborHTML`, `linhaDaListaProntaHTML`…);
-  - `app.js`: estado, `desenharTela()` e eventos.
-  Não colocar `<style>` nem `<script>` inline no HTML.
-- **Código legível para quem não conhece Firebase.** Nomes em português que dizem a ação (`entrarComGoogle`, `observarPreferencias`, `quantidadeEmEstoque`), sem abreviações de uma letra fora de callbacks curtos. Comentários curtos, de uma linha: o *porquê* e as chamadas ao Firebase, usando a analogia casa / porteiro / armário / gaveta / ficha. Explicações longas ficam em `docs/` (`docs/firebase.md` tem a tabela da analogia; `docs/como-o-app-funciona.md`, o caminho de um clique), e cada arquivo de `js/` aponta para a sua no topo. Ao mudar um comportamento documentado, atualize o documento junto.
+- **Vite + React 19, em JavaScript** (sem TypeScript). Dependências via **npm**, com versões fixas no `package-lock.json`; só entram as previstas no plano (Firebase 12.4.0 pelo pacote `firebase`, `vite-plugin-pwa`). Sem Tailwind, sem biblioteca de componentes e sem roteador. Fontes pelo Google Fonts.
+- **CSS puro**, com tokens em variáveis (`src/styles/tokens.css`) e um arquivo por componente quando fizer sentido. Não colocar `<style>` nem `<script>` inline no HTML.
+- **Arquivos separados por assunto** em `src/` (veja "Arquitetura"). Só `src/firebase/firebase.js` importa o SDK do Firebase.
+- **Código legível para quem não conhece Firebase.** Nomes em português que dizem a ação (`entrarComGoogle`, `observarPreferencias`, `quantidadeEmEstoque`), sem abreviações de uma letra fora de callbacks curtos. Comentários curtos, de uma linha: o *porquê* e as chamadas ao Firebase, usando a analogia casa / porteiro / armário / gaveta / ficha. Explicações longas ficam em `docs/` (`docs/firebase.md` tem a tabela da analogia; `docs/como-o-app-funciona.md`, o caminho de um clique). Ao mudar um comportamento documentado, atualize o documento junto.
 - **O Claude NUNCA faz commit (nem push) por conta própria.** Quando pedido, apenas gera a mensagem; quem commita é o usuário. Formato: gitmoji + resumo em português, corpo com tópicos e, no fim, `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- **Arquivos `.md` do projeto podem ser editados sem pedir confirmação**, incluindo os da pasta `.claude/` do projeto (planos, skills).
+- **A v2 é feita na branch `refactoring/v2`.** Não levar para a `master` antes do passo 4 do plano: até lá o Pages publica a raiz da `master` sem build, e o código do Vite deixaria o site fora do ar.
+
 ## Estado atual
-- Passo 1 do plano concluído: o protótipo `capsulas.html` foi separado em `index.html`, `styles.css` e `app.js`, sem mudar o comportamento.
-- Passo 3 concluído e testado: Firebase SDK 12.4.0 via gstatic, login Google por popup, `acessarCapsulasDoUsuario` em `users/{uid}/capsulas`, máquina em `users/{uid}.maquina`, estoque com `increment()` (exportado como `somarNoArmario`). Código do claude.ai e `localStorage` removidos.
-- Telas: `#login` (deslogado), `#app` + `#conta` no cabeçalho (logado). A regra `[hidden] { display: none !important; }` no CSS é necessária porque `.empty` e `.app` usam `display: grid`.
-- Passo 2 concluído: projeto Firebase criado, app Web registrado (`firebase-config.js`), login Google ativado, `dancarvalhodev.github.io` nos domínios autorizados, Firestore criado em `southamerica-east1` no modo produção e `firestore.rules` publicado no console.
-- Passo 4 concluído: arquivos em `css/`, `js/` e `firebase/` (só `index.html` na raiz), `.gitignore`, documentação em `docs/firebase.md` e `docs/como-o-app-funciona.md`, README curto e comentários do JS de uma linha apontando para `docs/`.
-- Passo 5 concluído: GitHub Pages ativo pela `master`, pasta raiz, em https://dancarvalhodev.github.io/gerenciador-de-capsulas/. O site abre e o login Google funciona. Cada push na `master` atualiza o site.
-- Passo 6 concluído: teste completo no navegador (Firefox, site publicado) sem falhas. **O MVP está entregue.** Próximas ideias vão para o "Roadmap" do plano.
-- Repositório: https://github.com/dancarvalhodev/gerenciador-de-capsulas, branch `master`.
+- **MVP entregue** e testado (Firefox, site publicado): https://dancarvalhodev.github.io/gerenciador-de-capsulas/. Cada push na `master` atualiza o site (hoje, "Deploy from a branch", pasta raiz).
+- Firebase pronto: projeto criado, login Google ativado, Firestore em `southamerica-east1` no modo produção e regras publicadas no console.
+- **v2, passo 1** (regras do projeto): entregue, aguardando conferência. O código ainda é o do MVP: `index.html`, `css/` e `js/` (`app.js`, `firebase.js`, `firebase-config.js`, `dados.js`, `html.js`). Eles só saem no passo 3c; até lá servem de referência.
+- Repositório: https://github.com/dancarvalhodev/gerenciador-de-capsulas, branch principal `master`.
 
-## Arquitetura (alvo)
-- **`acessarCapsulasDoUsuario(uid)`** (em `firebase.js`) isola o armazenamento com 4 ações: `observar(aoMudar, aoFalhar)`, `criar(dados)`, `atualizar(id, campos)`, `excluir(id)`, sobre `users/{uid}/capsulas`. O `app.js` só fala com essa interface.
+## Arquitetura (alvo da v2)
+- `src/main.jsx` monta o React; `src/App.jsx` decide entre login e app logado e cuida das abas.
+- `src/firebase/`: `config.js` (o antigo `js/firebase-config.js`) e `firebase.js` (login, preferências, `acessarCapsulasDoUsuario`).
+- `src/hooks/`: `useLogin`, `useCapsulas`, `usePreferencias`, `useHistorico`. Os componentes falam com os hooks, nunca direto com o Firebase.
+- `src/telas/` (Catalogo, Adicionar, Historico, Login), `src/componentes/`, `src/utils/backup.js`, `src/styles/` e `src/dados.js`.
+- `public/icones/` (PWA), `firebase/firestore.rules` e `.github/workflows/deploy.yml`.
+- **`acessarCapsulasDoUsuario(uid)`** isola o armazenamento com 4 ações: `observar(aoMudar, aoFalhar)`, `criar(dados)`, `atualizar(id, campos)`, `excluir(id)`, sobre `users/{uid}/capsulas`.
 - Ajustes de estoque usam `somarNoArmario(n)` (`increment()` do Firestore) para não perder atualizações concorrentes.
-- Render por template strings + `innerHTML`; **todo texto do usuário passa por `escaparHTML()`**. Eventos por delegação (`data-act`, `data-f`, `data-close`…).
-- **Só Firebase, sem `localStorage`.** O modo da máquina fica no campo `maquina` do documento `users/{uid}` (sincroniza; padrão `"auto"`). O filtro não é persistido (abre em "Todas").
+- O React já escapa os textos do usuário: **não usar `dangerouslySetInnerHTML`**. No código antigo, todo texto do usuário passa por `escaparHTML()`.
+- **Sem `localStorage` próprio.** O modo da máquina fica no campo `maquina` do documento `users/{uid}` (sincroniza; padrão `"auto"`). O filtro não é persistido (abre em "Todas"). O cache offline do Firestore só é ligado no passo 9, com o ok do usuário.
 - Constantes (`dados.js`): `NOMES_DAS_CATEGORIAS`, `ML_POR_BARRA = 30`, `LIMITE_ACABANDO = 2`, `LISTA_PRONTA` (valores estimados).
-- Tema: tokens CSS em `:root`, modo escuro via `prefers-color-scheme` e `[data-theme]`.
+- Tema: tokens CSS em `:root`, modo escuro via `prefers-color-scheme`. Cores, fontes e formas estão na seção "Visual" do plano.
 
-### Modelo de um item
+### Modelo de um item (o mesmo do MVP)
 ```json
 { "nome": "Cappuccino", "categoria": "cafe|leite|choco|cha", "temp": "quente|frio",
   "passos": [{ "rotulo": "Leite", "barras": 4 }, { "rotulo": "Café", "barras": 2 }],
   "estoque": 6, "nota": "" }
 ```
-`id` = id do documento no Firestore. `barras` vai de 1 a 7.
+`id` = id do documento no Firestore. `barras` vai de 1 a 7. O histórico (`users/{uid}/historico`, passo 7) está descrito no plano.
 
 ## Firebase
 - Projeto: `minhas-capsulas`. GitHub do usuário: `dancarvalhodev` (Pages em `dancarvalhodev.github.io`, que deve estar nos domínios autorizados do Auth).
-- `js/firebase-config.js` contém chaves públicas do app Web; pode ser commitado. O GitHub acusa a `apiKey` como vazada: é falso positivo (alerta fechado). A chave está restrita por site no Google Cloud (localhost:8000, dancarvalhodev.github.io, minhas-capsulas.firebaseapp.com); ao testar em outra porta ou domínio, é preciso incluí-lo lá. A segurança fica em `firebase/firestore.rules` (só o dono do `uid` lê/escreve `users/{uid}` e `users/{uid}/capsulas`).
+- O arquivo de configuração (`js/firebase-config.js`; na v2, `src/firebase/config.js`) contém chaves públicas do app Web; pode ser commitado. O GitHub acusa a `apiKey` como vazada: é falso positivo (alerta fechado). A chave está restrita por site no Google Cloud (localhost:8000, dancarvalhodev.github.io, minhas-capsulas.firebaseapp.com); ao testar em outra porta ou domínio, é preciso incluí-lo lá (a v2 precisa de `localhost:5173`, no passo 2). A segurança fica em `firebase/firestore.rules` (só o dono do `uid` lê/escreve `users/{uid}` e `users/{uid}/capsulas`).
 - Config do console (provedor Google, domínios autorizados, regras) é feita pelo usuário; o Claude orienta, não tem acesso.
-- **O usuário não conhece Firebase.** Ao explicar qualquer coisa do Firebase, use português simples, sem jargão, com analogias e um passo de cada vez (veja o critério no passo 2 do plano).
+- **O usuário não conhece Firebase.** Ao explicar qualquer coisa do Firebase, use português simples, sem jargão, com analogias e um passo de cada vez (veja o critério no passo 2 do plano do MVP).
 
 ## Formatação
-- Prettier com `.prettierrc` (largura 100): `npx --yes prettier@3.3.3 --write index.html css js`. Não vira dependência do projeto.
+- Prettier com `.prettierrc` (largura 100): `npx --yes prettier@3.3.3 --write index.html css js` (a partir do passo 2, incluir `src`). Não vira dependência do projeto.
 - `LISTA_PRONTA` em `dados.js` usa `// prettier-ignore` para manter um sabor por linha.
-- Templates HTML em `html.js` ficam em várias linhas, um elemento por linha, para facilitar a revisão.
 
 ## Rodar e testar
-- `python3 -m http.server 8000` na raiz e abrir `http://localhost:8000` (módulos ES e login exigem HTTP).
+- App antigo, até o passo 2: `python3 -m http.server 8000` na raiz e abrir `http://localhost:8000`.
+- v2, a partir do passo 2: `npm install`, `npm run dev` e abrir `http://localhost:5173/gerenciador-de-capsulas/`. `npm run build` gera a pasta `dist/`.
+- Deploy, a partir do passo 4: GitHub Actions roda `npm ci` e `npm run build` a cada push na `master` e publica a `dist/`.
 - Não há testes automatizados. Verifique no navegador: login/logout, adicionar pela lista, editar/excluir, "Fazer uma" e −/+, sincronização entre duas abas, filtros e busca, modo da máquina, tema escuro, largura de 375 px.

@@ -121,7 +121,7 @@ match /historico/{id} {
 Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao importar: sabor com o mesmo nome (sem diferenciar maiúsculas) é **substituído**; nome novo é **criado**; o resto do catálogo não é mexido. Antes de gravar, a tela mostra "X novos, Y substituídos" e pede confirmação.
 
 ## Passos
-1. **Atualizar as regras do projeto** (só documentação, nada de código):
+1. **Atualizar as regras do projeto** (só documentação, nada de código) (entregue, aguardando conferência):
    - No `CLAUDE.md`, trocar "Sem build e sem npm" pelas decisões deste plano (Vite + React em JS, npm com versões fixas, deploy por Actions), apontar o "Plano atual" para este arquivo e atualizar "Estado atual", estrutura e comandos.
    - No plano do MVP, uma linha no topo dizendo que ele foi concluído e que o plano atual é este.
    - Conferir com o dev o texto novo do `CLAUDE.md` antes de seguir.
