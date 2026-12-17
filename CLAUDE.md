@@ -21,7 +21,8 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **MVP entregue** e testado (Firefox, site publicado): https://dancarvalhodev.github.io/gerenciador-de-capsulas/. Cada push na `master` atualiza o site (hoje, "Deploy from a branch", pasta raiz).
 - Firebase pronto: projeto criado, login Google ativado, Firestore em `southamerica-east1` no modo produção e regras publicadas no console.
 - **v2, passo 1** (regras do projeto): concluído.
-- **v2, passo 2** (esqueleto Vite + React): entregue, aguardando conferência. Vite 8.4.4, React 19.3.1 e Firebase 13.5.1 pelo npm; `src/App.jsx` é uma tela mínima (login, e-mail, número de cápsulas, "Sair"). O app antigo fica em `legado/index.html`, `css/` e `js/` como referência e sai no passo 3c.
+- **v2, passo 2** (esqueleto Vite + React): concluído, login testado. Vite 8.4.4, React 19.3.1 e Firebase 13.5.1 pelo npm.
+- **v2, passo 3a** (login e catálogo só de leitura): entregue, aguardando conferência. Os botões do cartão e a troca de máquina entram no 3b; editor e lista pronta, no 3c. `src/styles/styles.css` é cópia de `css/styles.css` e sai no passo 5. O app antigo fica em `legado/index.html`, `css/` e `js/` como referência e sai no passo 3c.
 - O Firebase subiu da 12.4.0 (MVP) para a 13.5.1 para zerar o `npm audit` (falhas no `@grpc/grpc-js`). Ele declara Node 24.12 ou mais novo: com o Node 22 o `npm install` mostra avisos `EBADENGINE`, mas o build funciona.
 - Repositório: https://github.com/dancarvalhodev/gerenciador-de-capsulas, branch principal `master`.
 
@@ -29,7 +30,7 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - `src/main.jsx` monta o React; `src/App.jsx` decide entre login e app logado e cuida das abas.
 - `src/firebase/`: `config.js` (o antigo `js/firebase-config.js`) e `firebase.js` (login, preferências, `acessarCapsulasDoUsuario`).
 - `src/hooks/`: `useLogin`, `useCapsulas`, `usePreferencias`, `useHistorico`. Os componentes falam com os hooks, nunca direto com o Firebase.
-- `src/telas/` (Catalogo, Adicionar, Historico, Login), `src/componentes/`, `src/utils/backup.js`, `src/styles/` e `src/dados.js`.
+- `src/telas/` (Catalogo, Adicionar, Historico, Login), `src/componentes/`, `src/utils/` (`capsulas.js`: estoque, filtro e ordem; `backup.js`, no passo 8), `src/styles/` e `src/dados.js`.
 - `public/icones/` (PWA), `firebase/firestore.rules` e `.github/workflows/deploy.yml`.
 - **`acessarCapsulasDoUsuario(uid)`** isola o armazenamento com 4 ações: `observar(aoMudar, aoFalhar)`, `criar(dados)`, `atualizar(id, campos)`, `excluir(id)`, sobre `users/{uid}/capsulas`.
 - Ajustes de estoque usam `somarNoArmario(n)` (`increment()` do Firestore) para não perder atualizações concorrentes.

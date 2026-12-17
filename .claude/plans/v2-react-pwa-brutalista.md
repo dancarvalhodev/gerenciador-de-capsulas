@@ -79,6 +79,7 @@ src/
   componentes/                # Cabecalho, Resumo, Filtros, CartaoDoSabor, Editor, ListaPronta, AvisoDesfazer, NavInferior...
   telas/                      # Catalogo, Adicionar, Historico, Login
   utils/
+    capsulas.js               # estoque, filtro, busca e ordem da lista
     backup.js                 # montar e validar o JSON de backup
   styles/
     tokens.css
@@ -126,7 +127,7 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
    - No plano do MVP, uma linha no topo dizendo que ele foi concluído e que o plano atual é este.
    - Conferir com o dev o texto novo do `CLAUDE.md` antes de seguir.
 
-2. **Esqueleto Vite + React**, sem mexer no app antigo (entregue, aguardando conferência):
+2. ✅ **Esqueleto Vite + React**, sem mexer no app antigo:
    - `npm create vite@latest` com o template `react` (JavaScript), adaptado à raiz do repositório. O `index.html` antigo vai para `legado/index.html` só durante a migração, para servir de referência.
    - `vite.config.js` com `base: "/gerenciador-de-capsulas/"`.
    - `.gitignore` ganha `node_modules/` e `dist/`.
@@ -136,7 +137,7 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
 
 3. **Migrar o app para React, com o visual antigo** (paridade primeiro, visual novo depois). Os componentes reaproveitam o `styles.css` atual, para dar para comparar lado a lado com o site no ar.
 
-   **3a. Login e catálogo só de leitura:** hooks `useLogin`, `useCapsulas`, `usePreferencias`; componentes de cabeçalho, resumo, filtros, busca e cartão. Ordem (esgotados no fim) e filtros iguais ao `app.js`.
+   **3a. Login e catálogo só de leitura** (entregue, aguardando conferência): hooks `useLogin`, `useCapsulas`, `usePreferencias`; componentes de cabeçalho, resumo, filtros, busca e cartão. Ordem (esgotados no fim) e filtros iguais ao `app.js`.
 
    **3b. Ações do catálogo:** "Fazer uma", `−`, `+` (com `increment`, botão desabilitado enquanto grava), troca da máquina (sincronizando pelo `users/{uid}`).
 
@@ -154,8 +155,11 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
    - Apagar o `styles.css` antigo.
    - Conferir: tema claro e escuro, largura de 375 px e de computador, contraste do texto sobre cada cor de destaque.
 
-6. **Navegação e desfazer:**
+6. **Navegação, lista de sabores e desfazer:**
    - `NavInferior` com as abas Catálogo, Adicionar e Histórico (por enquanto, Histórico mostra "em breve"). "Adicionar" reúne "Nova cápsula" e "Adicionar da lista", que saem da barra de ferramentas.
+   - "Adicionar da lista" mostra a `LISTA_PRONTA` **mais os sabores que o usuário criou** (os do catálogo que não estão na lista pronta, comparando o nome sem diferenciar maiúsculas). Assim, uma cápsula recém-lançada é cadastrada uma vez e depois só ganha estoque pela lista. Não muda os dados nem as regras do Firebase; excluir o sabor do catálogo também o tira da lista.
+   - Busca por nome na lista e, no fim dela, o botão "Não achou? Criar sabor", que abre o formulário de nova cápsula com o nome buscado já preenchido.
+   - Completar a `LISTA_PRONTA` com os sabores vendidos hoje no Brasil (pesquisar os nomes; as barras continuam sendo sugestões, para conferir na tampa).
    - Trocar de aba não muda a URL (sem roteador). Se o dev quiser que o botão voltar do celular funcione entre abas, usar `#catalogo`, `#adicionar` e `#historico` no endereço.
    - `AvisoDesfazer`: depois de "Fazer uma", `−` ou `+`, mostra "NOME −1" por 5 segundos com "DESFAZER", que grava a variação contrária. Um aviso novo substitui o anterior.
 
