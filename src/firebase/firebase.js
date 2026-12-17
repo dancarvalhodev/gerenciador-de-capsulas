@@ -25,48 +25,80 @@ const conexaoFirebase = initializeApp(firebaseConfig);
 const porteiro = getAuth(conexaoFirebase);
 const armario = getFirestore(conexaoFirebase);
 
-// "Tire 1" em vez de "agora é 5": o armário faz a conta e nenhuma mudança se perde.
-export { increment as somarNoArmario };
-
 /* ---------- login (o porteiro) ---------- */
 
-// Avisa agora e sempre que alguém entra ou sai; `usuario` é null quando ninguém está logado.
-export const observarLogin = (aoMudar) => onAuthStateChanged(porteiro, aoMudar);
+// Chama `quandoMudar` agora e sempre que alguém entra ou sai (null = ninguém logado).
+// Devolve a função que para de observar.
+export function observarLogin(quandoMudar) {
+  return onAuthStateChanged(porteiro, quandoMudar);
+}
 
-export const entrarComGoogle = () => signInWithPopup(porteiro, new GoogleAuthProvider());
+// Abre a janelinha do Google.
+export function entrarComGoogle() {
+  return signInWithPopup(porteiro, new GoogleAuthProvider());
+}
 
-export const sairDaConta = () => signOut(porteiro);
+export function sairDaConta() {
+  return signOut(porteiro);
+}
 
 /* ---------- preferências: a gaveta users/{idDoUsuario} ---------- */
 
-// Fica de olho na gaveta (gaveta vazia = {}); devolve a função que para de observar.
-export const observarPreferencias = (idDoUsuario, aoMudar, aoFalhar) =>
-  onSnapshot(
-    doc(armario, "users", idDoUsuario),
-    (gaveta) => aoMudar(gaveta.data() ?? {}),
-    aoFalhar,
+// Chama `quandoMudar` com o conteúdo da gaveta, agora e a cada mudança.
+// Devolve a função que para de observar.
+export function observarPreferencias(idDoUsuario, quandoMudar, quandoFalhar) {
+  const gaveta = doc(armario, "users", idDoUsuario);
+  return onSnapshot(
+    gaveta,
+    (conteudo) => {
+      quandoMudar(conteudo.data() || {}); // gaveta que ainda não existe = {}
+    },
+    quandoFalhar,
   );
+}
 
 // `merge: true` altera só os campos enviados e mantém o resto da gaveta.
-export const salvarPreferencias = (idDoUsuario, preferencias) =>
-  setDoc(doc(armario, "users", idDoUsuario), preferencias, { merge: true });
+export function salvarPreferencias(idDoUsuario, preferencias) {
+  const gaveta = doc(armario, "users", idDoUsuario);
+  return setDoc(gaveta, preferencias, { merge: true });
+}
 
 /* ---------- cápsulas: as fichas em users/{idDoUsuario}/capsulas ---------- */
 
+// "Tire 1" em vez de "agora é 5": o armário faz a conta e nenhuma mudança se perde.
+export function somarNoArmario(quantidade) {
+  return increment(quantidade);
+}
+
+// Devolve as quatro ações sobre as fichas da pessoa: observar, criar, atualizar e excluir.
 export function acessarCapsulasDoUsuario(idDoUsuario) {
   const pastaDeCapsulas = collection(armario, "users", idDoUsuario, "capsulas");
-  const fichaDaCapsula = (id) => doc(pastaDeCapsulas, id);
 
-  return {
-    // Entrega a lista de fichas agora e a cada mudança; devolve a função que para de observar.
-    observar: (aoMudar, aoFalhar) =>
-      onSnapshot(
-        pastaDeCapsulas,
-        (pasta) => aoMudar(pasta.docs.map((ficha) => ({ id: ficha.id, ...ficha.data() }))),
-        aoFalhar,
-      ),
-    criar: (dados) => addDoc(pastaDeCapsulas, dados),
-    atualizar: (id, camposAlterados) => updateDoc(fichaDaCapsula(id), camposAlterados),
-    excluir: (id) => deleteDoc(fichaDaCapsula(id)),
-  };
+  // Chama `quandoMudar` com a lista de fichas, agora e a cada mudança.
+  // Devolve a função que para de observar.
+  function observar(quandoMudar, quandoFalhar) {
+    return onSnapshot(
+      pastaDeCapsulas,
+      (pasta) => {
+        // O id fica do lado de fora da ficha; aqui ele é juntado aos dados.
+        const lista = pasta.docs.map((ficha) => ({ id: ficha.id, ...ficha.data() }));
+        quandoMudar(lista);
+      },
+      quandoFalhar,
+    );
+  }
+
+  function criar(dados) {
+    return addDoc(pastaDeCapsulas, dados);
+  }
+
+  function atualizar(id, camposAlterados) {
+    return updateDoc(doc(pastaDeCapsulas, id), camposAlterados);
+  }
+
+  function excluir(id) {
+    return deleteDoc(doc(pastaDeCapsulas, id));
+  }
+
+  return { observar, criar, atualizar, excluir };
 }

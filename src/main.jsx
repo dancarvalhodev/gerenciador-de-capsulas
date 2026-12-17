@@ -1,9 +1,14 @@
+// Primeiro arquivo a rodar: liga o React à página.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./styles/styles.css";
 
-createRoot(document.getElementById("raiz")).render(
+// A <div id="raiz"> está vazia no index.html; o React desenha o app inteiro dentro dela.
+const raiz = createRoot(document.getElementById("raiz"));
+
+// StrictMode só age durante o desenvolvimento: ajuda a achar erros cedo.
+raiz.render(
   <StrictMode>
     <App />
   </StrictMode>,

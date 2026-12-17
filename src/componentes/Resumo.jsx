@@ -1,8 +1,18 @@
+// Os três números do topo: total de bebidas, quantos sabores e quantos acabando.
 import { estaAcabando, quantidadeEmEstoque } from "../utils/capsulas.js";
 
-// Os três números do topo: total de bebidas, quantos sabores e quantos acabando.
 export default function Resumo({ capsulas }) {
-  const totalDeBebidas = capsulas.reduce((soma, c) => soma + quantidadeEmEstoque(c), 0);
+  // Devolver null é dizer ao React: não desenhe nada.
+  if (capsulas === null) return null; // ainda carregando
+  if (capsulas.length === 0) return null; // catálogo vazio
+
+  let totalDeBebidas = 0;
+  let saboresAcabando = 0;
+  for (const capsula of capsulas) {
+    totalDeBebidas += quantidadeEmEstoque(capsula);
+    if (estaAcabando(capsula)) saboresAcabando += 1;
+  }
+
   return (
     <div className="summary">
       <div>
@@ -14,7 +24,7 @@ export default function Resumo({ capsulas }) {
         <span>sabores</span>
       </div>
       <div>
-        <b>{capsulas.filter(estaAcabando).length}</b>
+        <b>{saboresAcabando}</b>
         <span>acabando ou esgotados</span>
       </div>
     </div>

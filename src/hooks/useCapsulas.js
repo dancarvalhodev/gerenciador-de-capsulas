@@ -1,22 +1,30 @@
+// Entrega a lista de cápsulas da pessoa, sempre atualizada. Quem usa: Catalogo.jsx.
 import { useEffect, useState } from "react";
 import { acessarCapsulasDoUsuario } from "../firebase/firebase.js";
 
 export function useCapsulas(idDoUsuario) {
   const [capsulas, setCapsulas] = useState(null); // null = ainda carregando
-  const [erro, setErro] = useState("");
+  const [falhou, setFalhou] = useState(false);
 
-  // Fica de olho nas fichas da pessoa, mudem elas aqui ou em outro aparelho.
+  // [idDoUsuario] no final: roda quando a tela aparece e de novo se a pessoa mudar.
   useEffect(() => {
-    const pararDeObservar = acessarCapsulasDoUsuario(idDoUsuario).observar(setCapsulas, (falha) => {
-      console.warn(falha);
-      setErro("Não deu para carregar seu catálogo. Recarregue a página.");
-    });
+    // Liga: o Firebase chama `quandoMudar` agora e a cada mudança nas fichas.
+    function quandoMudar(lista) {
+      setCapsulas(lista);
+    }
+    function quandoFalhar(erro) {
+      console.warn(erro);
+      setFalhou(true);
+    }
+    const fichas = acessarCapsulasDoUsuario(idDoUsuario);
+    const pararDeObservar = fichas.observar(quandoMudar, quandoFalhar);
+
+    // Desliga: o React chama esta função quando a tela some.
     return () => {
       pararDeObservar();
-      setCapsulas(null);
-      setErro("");
     };
   }, [idDoUsuario]);
 
-  return { capsulas, erro };
+  // Devolve as duas coisas juntas, num objeto.
+  return { capsulas, falhou };
 }

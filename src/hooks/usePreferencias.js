@@ -1,24 +1,30 @@
+// Diz qual é a máquina da pessoa: "auto" (com seletor) ou "manual". Quem usa: App.jsx.
 import { useEffect, useState } from "react";
 import { observarPreferencias } from "../firebase/firebase.js";
 
-const MAQUINA_PADRAO = "auto";
-
 export function usePreferencias(idDoUsuario) {
-  const [maquina, setMaquina] = useState(MAQUINA_PADRAO); // "auto" (com seletor) ou "manual"
+  const [maquina, setMaquina] = useState("auto");
 
-  // Fica de olho na gaveta da pessoa; sem ninguém logado, vale a máquina padrão.
+  // [idDoUsuario] no final: roda quando a tela aparece e de novo se a pessoa mudar.
   useEffect(() => {
-    if (!idDoUsuario) return;
-    const pararDeObservar = observarPreferencias(
-      idDoUsuario,
-      (preferencias) => setMaquina(preferencias.maquina === "manual" ? "manual" : MAQUINA_PADRAO),
-      console.warn,
-    );
+    // Liga: o Firebase chama `quandoMudar` agora e a cada mudança na gaveta da pessoa.
+    function quandoMudar(gaveta) {
+      if (gaveta.maquina === "manual") {
+        setMaquina("manual");
+      } else {
+        setMaquina("auto");
+      }
+    }
+    function quandoFalhar(erro) {
+      console.warn(erro);
+    }
+    const pararDeObservar = observarPreferencias(idDoUsuario, quandoMudar, quandoFalhar);
+
+    // Desliga: o React chama esta função quando a tela some.
     return () => {
       pararDeObservar();
-      setMaquina(MAQUINA_PADRAO);
     };
   }, [idDoUsuario]);
 
-  return { maquina };
+  return maquina;
 }

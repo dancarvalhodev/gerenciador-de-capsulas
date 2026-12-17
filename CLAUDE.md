@@ -29,7 +29,8 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 ## Arquitetura (alvo da v2)
 - `src/main.jsx` monta o React; `src/App.jsx` decide entre login e app logado e cuida das abas.
 - `src/firebase/`: `config.js` (o antigo `js/firebase-config.js`) e `firebase.js` (login, preferências, `acessarCapsulasDoUsuario`).
-- `src/hooks/`: `useLogin`, `useCapsulas`, `usePreferencias`, `useHistorico`. Os componentes falam com os hooks, nunca direto com o Firebase.
+- `src/hooks/`: `useLogin`, `useCapsulas`, `usePreferencias`, `useHistorico`. Os dados observados chegam pelos hooks; ações simples (entrar, sair) podem chamar `firebase.js` direto do componente.
+- **React simples:** o usuário está aprendendo React e revisa todos os arquivos à mão; entender vale mais do que código bonito ou curto. Um passo por linha, `if` no lugar de ternários aninhados e atalhos, funções com `function` e nome, um comentário no topo dizendo o papel do arquivo e outro curto onde aparece uma ideia nova do React. Escreva os `useEffect` por extenso (ligar o aviso, guardar `pararDeObservar`, devolver a função que desliga), sem a forma curta de uma linha. Cada `useState` fica no componente que o usa, só para o que não dá para calcular; nada de estado repassado por vários arquivos nem limpo à mão (a `key` no `App.jsx` já recomeça a tela ao trocar de conta).
 - `src/telas/` (Catalogo, Adicionar, Historico, Login), `src/componentes/`, `src/utils/` (`capsulas.js`: estoque, filtro e ordem; `backup.js`, no passo 8), `src/styles/` e `src/dados.js`.
 - `public/icones/` (PWA), `firebase/firestore.rules` e `.github/workflows/deploy.yml`.
 - **`acessarCapsulasDoUsuario(uid)`** isola o armazenamento com 4 ações: `observar(aoMudar, aoFalhar)`, `criar(dados)`, `atualizar(id, campos)`, `excluir(id)`, sobre `users/{uid}/capsulas`.

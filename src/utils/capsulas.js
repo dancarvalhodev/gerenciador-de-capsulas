@@ -1,22 +1,33 @@
-// Contas e comparações sobre as cápsulas; não mexe na tela nem no Firebase.
+// Contas e comparações sobre as cápsulas. JavaScript puro: não usa React nem Firebase.
 import { LIMITE_ACABANDO } from "../dados.js";
 
 // Estoque como número; campo vazio ou inválido conta como 0.
-export const quantidadeEmEstoque = (capsula) => Number(capsula.estoque) || 0;
+export function quantidadeEmEstoque(capsula) {
+  return Number(capsula.estoque) || 0;
+}
 
-// Inclui os esgotados: é o mesmo critério do filtro "Acabando" e do resumo.
-export const estaAcabando = (capsula) => quantidadeEmEstoque(capsula) <= LIMITE_ACABANDO;
+// Os esgotados também contam como "acabando", no filtro e no resumo.
+export function estaAcabando(capsula) {
+  return quantidadeEmEstoque(capsula) <= LIMITE_ACABANDO;
+}
 
-export function combinaComFiltroEBusca(capsula, filtro, textoDaBusca) {
-  const busca = textoDaBusca.trim().toLowerCase();
-  if (busca && !String(capsula.nome).toLowerCase().includes(busca)) return false;
+// Responde true se a cápsula deve aparecer com este filtro e esta busca.
+export function combinaComFiltroEBusca(capsula, filtro, busca) {
+  const nome = String(capsula.nome).toLowerCase();
+  const textoBuscado = busca.trim().toLowerCase();
+  if (!nome.includes(textoBuscado)) return false; // busca vazia combina com todos os nomes
+
   if (filtro === "todas") return true;
   if (filtro === "frio") return capsula.temp === "frio";
   if (filtro === "acabando") return estaAcabando(capsula);
-  return capsula.categoria === filtro; // filtros por categoria: cafe, leite, choco, cha
+  return capsula.categoria === filtro; // os outros filtros são categorias: cafe, leite, choco, cha
 }
 
-// Ordem da lista: esgotados no fim; o resto em ordem alfabética.
-export const compararEsgotadosNoFim = (a, b) =>
-  (quantidadeEmEstoque(a) === 0) - (quantidadeEmEstoque(b) === 0) ||
-  String(a.nome).localeCompare(String(b.nome), "pt-BR");
+// Usada no `sort`: 1 põe `a` depois de `b`; -1 põe `a` antes de `b`.
+export function compararEsgotadosNoFim(a, b) {
+  const aEsgotou = quantidadeEmEstoque(a) === 0;
+  const bEsgotou = quantidadeEmEstoque(b) === 0;
+  if (aEsgotou && !bEsgotou) return 1;
+  if (!aEsgotou && bEsgotou) return -1;
+  return String(a.nome).localeCompare(String(b.nome), "pt-BR"); // empate: ordem alfabética
+}

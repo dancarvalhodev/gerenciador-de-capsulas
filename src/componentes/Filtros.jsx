@@ -1,3 +1,4 @@
+// Os botões de filtro e o campo de busca.
 const FILTROS = [
   { valor: "todas", texto: "Todas" },
   { valor: "cafe", texto: "Café puro" },
@@ -8,19 +9,20 @@ const FILTROS = [
   { valor: "acabando", texto: "Acabando" },
 ];
 
-export default function Filtros({ filtro, aoMudarFiltro, busca, aoMudarBusca }) {
+// Os valores e os `set...` vêm do Catalogo: este componente mostra e avisa, mas não guarda nada.
+export default function Filtros({ filtro, setFiltro, busca, setBusca }) {
   return (
     <div className="toolbar">
       <div className="chips" role="group" aria-label="Filtrar">
-        {FILTROS.map(({ valor, texto }) => (
+        {FILTROS.map((opcao) => (
           <button
-            key={valor}
+            key={opcao.valor}
             type="button"
             className="chip"
-            aria-pressed={valor === filtro}
-            onClick={() => aoMudarFiltro(valor)}
+            aria-pressed={opcao.valor === filtro}
+            onClick={() => setFiltro(opcao.valor)}
           >
-            {texto}
+            {opcao.texto}
           </button>
         ))}
       </div>
@@ -30,7 +32,7 @@ export default function Filtros({ filtro, aoMudarFiltro, busca, aoMudarBusca }) 
         placeholder="Buscar sabor…"
         aria-label="Buscar sabor"
         value={busca}
-        onChange={(evento) => aoMudarBusca(evento.target.value)}
+        onChange={(evento) => setBusca(evento.target.value)}
       />
     </div>
   );

@@ -1,3 +1,4 @@
+// A tela principal: dica, resumo, filtros e os cartões.
 import { useState } from "react";
 import CartaoDoSabor from "../componentes/CartaoDoSabor.jsx";
 import DicaDaMaquina from "../componentes/DicaDaMaquina.jsx";
@@ -6,52 +7,20 @@ import Resumo from "../componentes/Resumo.jsx";
 import { useCapsulas } from "../hooks/useCapsulas.js";
 import { combinaComFiltroEBusca, compararEsgotadosNoFim } from "../utils/capsulas.js";
 
-// Caixa com uma mensagem simples (carregando, erro, filtro sem resultado).
-function Aviso({ children }) {
-  return (
-    <div className="empty">
-      <p>{children}</p>
-    </div>
-  );
-}
-
-function ListaDeCartoes({ capsulas, erro, filtro, busca, maquina }) {
-  if (erro) return <Aviso>{erro}</Aviso>;
-  if (capsulas === null) return <Aviso>Carregando seu catálogo…</Aviso>;
-  if (!capsulas.length) {
-    return (
-      <div className="empty">
-        <h3>Seu catálogo está vazio</h3>
-      </div>
-    );
-  }
-
-  const capsulasVisiveis = capsulas
-    .filter((capsula) => combinaComFiltroEBusca(capsula, filtro, busca))
-    .sort(compararEsgotadosNoFim);
-  if (!capsulasVisiveis.length) return <Aviso>Nenhum sabor neste filtro.</Aviso>;
-  return (
-    <div className="grid">
-      {capsulasVisiveis.map((capsula) => (
-        <CartaoDoSabor key={capsula.id} capsula={capsula} maquina={maquina} />
-      ))}
-    </div>
-  );
-}
-
 export default function Catalogo({ idDoUsuario, maquina }) {
-  const { capsulas, erro } = useCapsulas(idDoUsuario);
+  const { capsulas, falhou } = useCapsulas(idDoUsuario);
   const [filtro, setFiltro] = useState("todas");
   const [busca, setBusca] = useState("");
 
+  // O filtro e a busca moram aqui porque a lista de cartões depende deles.
   return (
     <main className="app">
       <DicaDaMaquina maquina={maquina} />
-      {capsulas?.length > 0 && <Resumo capsulas={capsulas} />}
-      <Filtros filtro={filtro} aoMudarFiltro={setFiltro} busca={busca} aoMudarBusca={setBusca} />
+      <Resumo capsulas={capsulas} />
+      <Filtros filtro={filtro} setFiltro={setFiltro} busca={busca} setBusca={setBusca} />
       <ListaDeCartoes
         capsulas={capsulas}
-        erro={erro}
+        falhou={falhou}
         filtro={filtro}
         busca={busca}
         maquina={maquina}
@@ -62,5 +31,43 @@ export default function Catalogo({ idDoUsuario, maquina }) {
         ml por barra.
       </p>
     </main>
+  );
+}
+
+function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina }) {
+  // Primeiro, os casos em que não há cartões para mostrar.
+  if (falhou) {
+    return <Aviso texto="Não deu para carregar seu catálogo. Recarregue a página." />;
+  }
+  if (capsulas === null) {
+    return <Aviso texto="Carregando seu catálogo…" />;
+  }
+  if (capsulas.length === 0) {
+    return <Aviso texto="Seu catálogo está vazio." />;
+  }
+
+  // Não precisa de useState: esta lista é recalculada a cada redesenho.
+  const visiveis = capsulas.filter((capsula) => combinaComFiltroEBusca(capsula, filtro, busca));
+  visiveis.sort(compararEsgotadosNoFim);
+
+  if (visiveis.length === 0) {
+    return <Aviso texto="Nenhum sabor neste filtro." />;
+  }
+
+  // `map` transforma cada cápsula num cartão; `key` diz ao React qual cartão é de quem.
+  return (
+    <div className="grid">
+      {visiveis.map((capsula) => (
+        <CartaoDoSabor key={capsula.id} capsula={capsula} maquina={maquina} />
+      ))}
+    </div>
+  );
+}
+
+function Aviso({ texto }) {
+  return (
+    <div className="empty">
+      <p>{texto}</p>
+    </div>
   );
 }
