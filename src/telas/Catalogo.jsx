@@ -1,9 +1,10 @@
-// A tela principal: dica, resumo, filtros, os cartões e a janela do editor.
+// A tela principal: dica, resumo, filtros, os cartões e as janelas do editor e da lista pronta.
 import { useState } from "react";
 import CartaoDoSabor from "../componentes/CartaoDoSabor.jsx";
 import DicaDaMaquina from "../componentes/DicaDaMaquina.jsx";
 import EditorDeCapsula from "../componentes/EditorDeCapsula.jsx";
 import Filtros from "../componentes/Filtros.jsx";
+import ListaPronta from "../componentes/ListaPronta.jsx";
 import Resumo from "../componentes/Resumo.jsx";
 import { useCapsulas } from "../hooks/useCapsulas.js";
 import { combinaComFiltroEBusca, compararEsgotadosNoFim } from "../utils/capsulas.js";
@@ -14,6 +15,7 @@ export default function Catalogo({ idDoUsuario, maquina }) {
   const [busca, setBusca] = useState("");
   const [editorAberto, setEditorAberto] = useState(false);
   const [capsulaEmEdicao, setCapsulaEmEdicao] = useState(null); // null = criando uma nova
+  const [listaAberta, setListaAberta] = useState(false);
 
   function abrirNovaCapsula() {
     setCapsulaEmEdicao(null);
@@ -29,7 +31,15 @@ export default function Catalogo({ idDoUsuario, maquina }) {
     setEditorAberto(false);
   }
 
-  // O filtro, a busca e o editor moram aqui porque a lista de cartões depende deles.
+  function abrirListaPronta() {
+    setListaAberta(true);
+  }
+
+  function fecharListaPronta() {
+    setListaAberta(false);
+  }
+
+  // O filtro, a busca e as janelas moram aqui porque a lista de cartões depende deles.
   return (
     <main className="app">
       <DicaDaMaquina maquina={maquina} />
@@ -40,6 +50,7 @@ export default function Catalogo({ idDoUsuario, maquina }) {
         busca={busca}
         setBusca={setBusca}
         abrirNovaCapsula={abrirNovaCapsula}
+        abrirListaPronta={abrirListaPronta}
       />
       <ListaDeCartoes
         capsulas={capsulas}
@@ -49,6 +60,7 @@ export default function Catalogo({ idDoUsuario, maquina }) {
         maquina={maquina}
         idDoUsuario={idDoUsuario}
         abrirEdicao={abrirEdicao}
+        abrirListaPronta={abrirListaPronta}
       />
       {/* Fechado, o editor nem existe: cada abertura começa do zero, com os dados certos. */}
       {editorAberto && (
@@ -57,6 +69,10 @@ export default function Catalogo({ idDoUsuario, maquina }) {
           idDoUsuario={idDoUsuario}
           fechar={fecharEditor}
         />
+      )}
+      {/* A lista precisa das cápsulas para saber o que já está no catálogo: espera carregarem. */}
+      {listaAberta && capsulas !== null && (
+        <ListaPronta capsulas={capsulas} idDoUsuario={idDoUsuario} fechar={fecharListaPronta} />
       )}
       <p className="fine">
         As barras vêm da tampa de cada cápsula (escala de 1 a 7). Os valores da lista pronta são
@@ -67,7 +83,16 @@ export default function Catalogo({ idDoUsuario, maquina }) {
   );
 }
 
-function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina, idDoUsuario, abrirEdicao }) {
+function ListaDeCartoes({
+  capsulas,
+  falhou,
+  filtro,
+  busca,
+  maquina,
+  idDoUsuario,
+  abrirEdicao,
+  abrirListaPronta,
+}) {
   // Primeiro, os casos em que não há cartões para mostrar.
   if (falhou) {
     return <Aviso texto="Não deu para carregar seu catálogo. Recarregue a página." />;
@@ -76,7 +101,7 @@ function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina, idDoUsuario,
     return <Aviso texto="Carregando seu catálogo…" />;
   }
   if (capsulas.length === 0) {
-    return <Aviso texto="Seu catálogo está vazio." />;
+    return <CatalogoVazio abrirListaPronta={abrirListaPronta} />;
   }
 
   // Não precisa de useState: esta lista é recalculada a cada redesenho.
@@ -99,6 +124,22 @@ function ListaDeCartoes({ capsulas, falhou, filtro, busca, maquina, idDoUsuario,
           abrirEdicao={abrirEdicao}
         />
       ))}
+    </div>
+  );
+}
+
+// Para quem ainda não tem nenhum sabor: aponta para a lista pronta.
+function CatalogoVazio({ abrirListaPronta }) {
+  return (
+    <div className="empty">
+      <h3>Seu catálogo está vazio</h3>
+      <p>
+        Comece pela lista pronta: marque os sabores que vieram na caixa e quantos de cada. Depois
+        confira as barras na tampa e ajuste o que for diferente.
+      </p>
+      <button type="button" className="btn primary" onClick={abrirListaPronta}>
+        Adicionar da lista
+      </button>
     </div>
   );
 }

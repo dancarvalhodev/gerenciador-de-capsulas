@@ -88,7 +88,7 @@ firebase/firestore.rules
 docs/
 .github/workflows/deploy.yml
 ```
-Os arquivos antigos (`js/`, `css/`) saem no passo 3c, depois que a versão React estiver igual.
+Os arquivos antigos (`js/`, `css/`, `legado/`) saem no passo 3d, depois que a versão React estiver igual.
 
 ## Dados novos
 
@@ -141,9 +141,9 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
 
    ✅ **3b. Ações do catálogo:** "Fazer uma", `−`, `+` (com `increment`, botões do cartão desabilitados enquanto grava), troca da máquina (sincronizando pelo `users/{uid}`).
 
-   **3c. Editor** (entregue, aguardando conferência): diálogo de nova cápsula / editar / excluir (com a confirmação em dois toques), com os botões "Nova cápsula" e "Editar".
+   ✅ **3c. Editor:** diálogo de nova cápsula / editar / excluir (com a confirmação em dois toques), com os botões "Nova cápsula" e "Editar".
 
-   **3d. Lista pronta e limpeza:** diálogo "Adicionar da lista" (inclusive o botão do catálogo vazio). Depois disso, apagar `js/`, `css/` e `legado/`.
+   **3d. Lista pronta e limpeza** (entregue, aguardando conferência): diálogo "Adicionar da lista" (inclusive o botão do catálogo vazio). Depois disso, apagar `js/`, `css/` e `legado/`.
    - Conferir a lista de testes do passo 6 do MVP, agora no `npm run dev`.
 
 4. **Deploy por GitHub Actions:**

@@ -22,8 +22,6 @@ npm run dev
 ```
 Abra `http://localhost:5173/gerenciador-de-capsulas/`. O `npm install` só é necessário na primeira vez ou quando as dependências mudarem.
 
-Para comparar com a versão antiga, rode `python3 -m http.server 8000` e abra `http://localhost:8000/legado/`.
-
 ## Documentação
 - [O Firebase deste app](docs/firebase.md): login, regras de segurança e onde os dados ficam, explicados com analogias.
 - [Como o app funciona](docs/como-o-app-funciona.md): o papel de cada arquivo e o caminho de um clique até o dado salvo.

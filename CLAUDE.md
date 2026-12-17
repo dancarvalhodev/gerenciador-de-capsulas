@@ -24,20 +24,22 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **v2, passo 2** (esqueleto Vite + React): concluído, login testado. Vite 8.4.4, React 19.3.1 e Firebase 13.5.1 pelo npm.
 - **v2, passo 3a** (login e catálogo só de leitura): concluído, com o código React simplificado para leitura.
 - **v2, passo 3b** (−, +, "Fazer uma" e troca da máquina): concluído.
-- **v2, passo 3c** (editor: nova cápsula, editar e excluir): entregue, aguardando conferência. A lista pronta e a remoção do app antigo ficam no 3d. `src/styles/styles.css` é cópia de `css/styles.css` e sai no passo 5. O app antigo fica em `legado/index.html`, `css/` e `js/` como referência e sai no passo 3c.
+- **v2, passo 3c** (editor: nova cápsula, editar e excluir): concluído. Só `temp` e `passos` usam `useState`; os outros campos usam `defaultValue` e são lidos com `FormData` ao salvar.
+- **v2, passo 3d** (lista pronta e remoção do app antigo): entregue, aguardando conferência. O app antigo (`legado/`, `css/`, `js/`) sai neste passo e continua no histórico do git; o site no ar segue com ele até o passo 4. `src/styles/styles.css` é cópia do CSS do MVP e sai no passo 5.
+- No WSL, o `npm run dev` às vezes perde o aviso de arquivo alterado e continua servindo a versão velha. Se a tela não refletir o código, reinicie o servidor.
 - O Firebase subiu da 12.4.0 (MVP) para a 13.5.1 para zerar o `npm audit` (falhas no `@grpc/grpc-js`). Ele declara Node 24.12 ou mais novo: com o Node 22 o `npm install` mostra avisos `EBADENGINE`, mas o build funciona.
 - Repositório: https://github.com/dancarvalhodev/gerenciador-de-capsulas, branch principal `master`.
 
 ## Arquitetura (alvo da v2)
 - `src/main.jsx` monta o React; `src/App.jsx` decide entre login e app logado e cuida das abas.
-- `src/firebase/`: `config.js` (o antigo `js/firebase-config.js`) e `firebase.js` (login, preferências, `acessarCapsulasDoUsuario`).
+- `src/firebase/`: `config.js` e `firebase.js` (login, preferências, `acessarCapsulasDoUsuario`).
 - `src/hooks/`: `useLogin`, `useCapsulas`, `usePreferencias`, `useHistorico`. Os dados observados chegam pelos hooks; ações simples (entrar, sair) podem chamar `firebase.js` direto do componente.
 - **React simples:** o usuário está aprendendo React e revisa todos os arquivos à mão; entender vale mais do que código bonito ou curto. Um passo por linha, `if` no lugar de ternários aninhados e atalhos, funções com `function` e nome, um comentário no topo dizendo o papel do arquivo e outro curto onde aparece uma ideia nova do React. Escreva os `useEffect` por extenso (ligar o aviso, guardar `pararDeObservar`, devolver a função que desliga), sem a forma curta de uma linha. Cada `useState` fica no componente que o usa, só para o que não dá para calcular; nada de estado repassado por vários arquivos nem limpo à mão (a `key` no `App.jsx` já recomeça a tela ao trocar de conta).
 - `src/telas/` (Catalogo, Adicionar, Historico, Login), `src/componentes/`, `src/utils/` (`capsulas.js`: estoque, filtro e ordem; `backup.js`, no passo 8), `src/styles/` e `src/dados.js`.
 - `public/icones/` (PWA), `firebase/firestore.rules` e `.github/workflows/deploy.yml`.
 - **`acessarCapsulasDoUsuario(uid)`** isola o armazenamento com 4 ações: `observar(aoMudar, aoFalhar)`, `criar(dados)`, `atualizar(id, campos)`, `excluir(id)`, sobre `users/{uid}/capsulas`.
 - Ajustes de estoque usam `somarNoArmario(n)` (`increment()` do Firestore) para não perder atualizações concorrentes.
-- O React já escapa os textos do usuário: **não usar `dangerouslySetInnerHTML`**. No código antigo, todo texto do usuário passa por `escaparHTML()`.
+- O React já escapa os textos do usuário: **não usar `dangerouslySetInnerHTML`**.
 - **Sem `localStorage` próprio.** O modo da máquina fica no campo `maquina` do documento `users/{uid}` (sincroniza; padrão `"auto"`). O filtro não é persistido (abre em "Todas"). O cache offline do Firestore só é ligado no passo 9, com o ok do usuário.
 - Constantes (`dados.js`): `NOMES_DAS_CATEGORIAS`, `ML_POR_BARRA = 30`, `LIMITE_ACABANDO = 2`, `LISTA_PRONTA` (valores estimados).
 - Tema: tokens CSS em `:root`, modo escuro via `prefers-color-scheme`. Cores, fontes e formas estão na seção "Visual" do plano.
@@ -52,7 +54,7 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 
 ## Firebase
 - Projeto: `minhas-capsulas`. GitHub do usuário: `dancarvalhodev` (Pages em `dancarvalhodev.github.io`, que deve estar nos domínios autorizados do Auth).
-- O arquivo de configuração (`js/firebase-config.js`; na v2, `src/firebase/config.js`) contém chaves públicas do app Web; pode ser commitado. O GitHub acusa a `apiKey` como vazada: é falso positivo (alerta fechado). A chave está restrita por site no Google Cloud (localhost:8000, dancarvalhodev.github.io, minhas-capsulas.firebaseapp.com); ao testar em outra porta ou domínio, é preciso incluí-lo lá (a v2 precisa de `localhost:5173`, no passo 2). A segurança fica em `firebase/firestore.rules` (só o dono do `uid` lê/escreve `users/{uid}` e `users/{uid}/capsulas`).
+- O arquivo de configuração (`src/firebase/config.js`) contém chaves públicas do app Web; pode ser commitado. O GitHub acusa a `apiKey` como vazada: é falso positivo (alerta fechado). A chave está restrita por site no Google Cloud (localhost:8000, dancarvalhodev.github.io, minhas-capsulas.firebaseapp.com); ao testar em outra porta ou domínio, é preciso incluí-lo lá (a v2 precisa de `localhost:5173`, no passo 2). A segurança fica em `firebase/firestore.rules` (só o dono do `uid` lê/escreve `users/{uid}` e `users/{uid}/capsulas`).
 - Config do console (provedor Google, domínios autorizados, regras) é feita pelo usuário; o Claude orienta, não tem acesso.
 - **O usuário não conhece Firebase.** Ao explicar qualquer coisa do Firebase, use português simples, sem jargão, com analogias e um passo de cada vez (veja o critério no passo 2 do plano do MVP).
 
@@ -61,7 +63,6 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - `LISTA_PRONTA` em `dados.js` usa `// prettier-ignore` para manter um sabor por linha.
 
 ## Rodar e testar
-- App antigo, para comparar até o passo 3c: `python3 -m http.server 8000` na raiz e abrir `http://localhost:8000/legado/`.
 - v2: `npm install`, `npm run dev` e abrir `http://localhost:5173/gerenciador-de-capsulas/`. `npm run build` gera a pasta `dist/`.
 - Deploy, a partir do passo 4: GitHub Actions roda `npm ci` e `npm run build` a cada push na `master` e publica a `dist/`.
 - Não há testes automatizados. Verifique no navegador: login/logout, adicionar pela lista, editar/excluir, "Fazer uma" e −/+, sincronização entre duas abas, filtros e busca, modo da máquina, tema escuro, largura de 375 px.
