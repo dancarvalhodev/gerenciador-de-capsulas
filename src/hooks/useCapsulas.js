@@ -1,4 +1,4 @@
-// Entrega a lista de cápsulas da pessoa, sempre atualizada. Quem usa: Catalogo.jsx.
+// Entrega a lista de cápsulas da pessoa, sempre atualizada. Quem usa: App.jsx (AreaLogada).
 import { useEffect, useState } from "react";
 import { acessarCapsulasDoUsuario } from "../firebase/firebase.js";
 

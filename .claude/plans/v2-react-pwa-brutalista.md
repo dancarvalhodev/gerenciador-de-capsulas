@@ -150,18 +150,24 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
    - Criar `.github/workflows/deploy.yml` com o fluxo oficial (`actions/checkout`, `actions/setup-node` com Node 24 (exigido pelo Firebase 13) e cache de npm, `npm ci`, `npm run build`, `actions/upload-pages-artifact` com `dist/`, `actions/deploy-pages`), disparado por push na `master`.
    - A troca da fonte do Pages, o merge na `master` e a conferência no ar estão no passo 11.
 
-5. ✅ **Visual neo-brutalista** (seção "Visual" acima). O selo da máquina virou dois radios ("MÁQUINA: [AUTO] [MANUAL]"), a pedido do dev. Animações simples de 160 ms (janelas e cartões surgem, cores trocam em fade), desligadas para quem pede ao sistema para reduzir movimento.
+5. ✅ **Visual neo-brutalista** (seção "Visual" acima). O selo da máquina virou dois radios ("MÁQUINA: [AUTO] [MANUAL]"), a pedido do dev. Animações simples de 160 ms (janelas e cartões surgem, cores trocam em fade; na barra das abas a cor troca na hora, porque o fade piscava), desligadas para quem pede ao sistema para reduzir movimento.
    - `tokens.css` com as cores dos dois temas, fontes e a sombra; `base.css` com o reset e os estilos de botão, campo e foco visível.
    - Aplicar em todas as telas: login, catálogo, editor, lista pronta. Diálogos seguem a mesma linguagem (caixa com borda grossa e sombra dura).
    - Apagar o `styles.css` antigo.
    - Conferir: tema claro e escuro, largura de 375 px e de computador, contraste do texto sobre cada cor de destaque.
 
-6. **Navegação, lista de sabores e desfazer:**
+6. **Navegação, lista de sabores e desfazer** (dividido em 6a, 6b e 6c, a pedido do dev):
+
+   **6a. Navegação inferior** (entregue, aguardando conferência). As cápsulas passaram a ser observadas uma vez só, no `App.jsx`, e descem para as abas; o catálogo vazio leva à aba Adicionar.
    - `NavInferior` com as abas Catálogo, Adicionar e Histórico (por enquanto, Histórico mostra "em breve"). "Adicionar" reúne "Nova cápsula" e "Adicionar da lista", que saem da barra de ferramentas.
+   - Trocar de aba não muda a URL (sem roteador): a aba fica num `useState`, e o botão voltar do celular sai do app. Decisão do dev: sem `#catalogo` no endereço.
+
+   **6b. Lista com os sabores do usuário:**
    - "Adicionar da lista" mostra a `LISTA_PRONTA` **mais os sabores que o usuário criou** (os do catálogo que não estão na lista pronta, comparando o nome sem diferenciar maiúsculas). Assim, uma cápsula recém-lançada é cadastrada uma vez e depois só ganha estoque pela lista. Não muda os dados nem as regras do Firebase; excluir o sabor do catálogo também o tira da lista.
    - Busca por nome na lista e, no fim dela, o botão "Não achou? Criar sabor", que abre o formulário de nova cápsula com o nome buscado já preenchido.
    - Completar a `LISTA_PRONTA` com os sabores vendidos hoje no Brasil (pesquisar os nomes; as barras continuam sendo sugestões, para conferir na tampa).
-   - Trocar de aba não muda a URL (sem roteador). Se o dev quiser que o botão voltar do celular funcione entre abas, usar `#catalogo`, `#adicionar` e `#historico` no endereço.
+
+   **6c. Desfazer:**
    - `AvisoDesfazer`: depois de "Fazer uma", `−` ou `+`, mostra "NOME −1" por 5 segundos com "DESFAZER", que grava a variação contrária. Um aviso novo substitui o anterior.
 
 7. **Histórico de consumo:**

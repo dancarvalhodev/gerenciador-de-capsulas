@@ -1,0 +1,36 @@
+/* A barra das abas, presa no pé da tela. Três botões do mesmo tamanho, separados por borda. */
+.nav-inferior {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: var(--borda);
+  background: var(--superficie);
+  /* No iPhone, deixa espaço para a barrinha de gestos do sistema. */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.nav-inferior button {
+  min-height: 56px;
+  border: 0;
+  border-right: var(--borda);
+  border-radius: 0;
+  background: var(--superficie);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  /* Troca de cor na hora: em fade, fundo e texto passavam pelo mesmo cinza e as letras
+     sumiam por um instante, o que parecia uma piscada. */
+  transition: none;
+}
+.nav-inferior button:last-child {
+  border-right: 0;
+}
+/* A aba aberta fica "acesa", como o filtro ativo. */
+.nav-inferior button[aria-current="page"] {
+  background: var(--tinta);
+  color: var(--fundo);
+}

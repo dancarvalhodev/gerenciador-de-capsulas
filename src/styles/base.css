@@ -5,6 +5,11 @@
 * {
   box-sizing: border-box;
 }
+/* Reserva sempre o espaço da barra de rolagem: sem isto, a página "pula" para o lado ao
+   trocar de uma aba comprida (com barra) para uma curta (sem barra). */
+html {
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
   background: var(--fundo);
@@ -17,7 +22,9 @@ body {
 .wrap {
   max-width: 1080px;
   margin: 0 auto;
-  padding-block: 24px 64px;
+  /* Embaixo, espaço para a barra das abas (56 px) não cobrir o fim da página. */
+  padding-top: 24px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: grid;

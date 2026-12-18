@@ -1,8 +1,13 @@
-// Decide qual tela mostrar: carregando, login ou catálogo.
+// Decide qual tela mostrar: carregando, login ou a área logada com as três abas.
+import { useState } from "react";
 import Cabecalho from "./componentes/Cabecalho.jsx";
+import NavInferior from "./componentes/NavInferior.jsx";
+import { useCapsulas } from "./hooks/useCapsulas.js";
 import { useLogin } from "./hooks/useLogin.js";
 import { usePreferencias } from "./hooks/usePreferencias.js";
+import Adicionar from "./telas/Adicionar.jsx";
 import Catalogo from "./telas/Catalogo.jsx";
+import Historico from "./telas/Historico.jsx";
 import Login from "./telas/Login.jsx";
 
 export default function App() {
@@ -38,12 +43,40 @@ export default function App() {
 // Fica separada do App porque só dá para abrir a gaveta da pessoa quando há alguém logado.
 function AreaLogada({ usuario }) {
   const maquina = usePreferencias(usuario.uid);
+  // As cápsulas ficam aqui, e não em cada tela: trocar de aba não volta a "Carregando…".
+  const { capsulas, falhou } = useCapsulas(usuario.uid);
+  const [aba, setAba] = useState("catalogo"); // "catalogo", "adicionar" ou "historico"
 
-  // <> </> agrupa dois componentes sem criar uma <div> a mais na página.
+  function irParaAdicionar() {
+    setAba("adicionar");
+  }
+
+  // Só uma das três telas é desenhada por vez.
+  let tela = null;
+  if (aba === "catalogo") {
+    tela = (
+      <Catalogo
+        capsulas={capsulas}
+        falhou={falhou}
+        idDoUsuario={usuario.uid}
+        maquina={maquina}
+        irParaAdicionar={irParaAdicionar}
+      />
+    );
+  }
+  if (aba === "adicionar") {
+    tela = <Adicionar capsulas={capsulas} idDoUsuario={usuario.uid} />;
+  }
+  if (aba === "historico") {
+    tela = <Historico />;
+  }
+
+  // <> </> agrupa os componentes sem criar uma <div> a mais na página.
   return (
     <>
       <Cabecalho usuario={usuario} maquina={maquina} />
-      <Catalogo idDoUsuario={usuario.uid} maquina={maquina} />
+      {tela}
+      <NavInferior aba={aba} setAba={setAba} />
     </>
   );
 }

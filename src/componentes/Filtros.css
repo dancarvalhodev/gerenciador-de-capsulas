@@ -1,4 +1,4 @@
-/* A barra acima dos cartões: filtros quadrados, busca e os botões de adicionar. */
+/* A barra acima dos cartões: filtros quadrados e busca. */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -37,7 +37,7 @@
 }
 
 /* No celular: os filtros viram uma linha só, que rola para o lado com o dedo.
-   A busca e os botões de adicionar ficam embaixo, ocupando a largura toda. */
+   A busca fica embaixo, ocupando a largura toda. */
 @media (max-width: 600px) {
   .chips {
     flex: 1 1 100%;
@@ -51,8 +51,5 @@
   }
   .toolbar .search {
     flex-basis: 100%;
-  }
-  .toolbar .btn {
-    flex: 1 1 0;
   }
 }
