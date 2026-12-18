@@ -15,7 +15,7 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **Código legível para quem não conhece Firebase.** Nomes em português que dizem a ação (`entrarComGoogle`, `observarPreferencias`, `quantidadeEmEstoque`), sem abreviações de uma letra fora de callbacks curtos. Comentários curtos, de uma linha: o *porquê* e as chamadas ao Firebase, usando a analogia casa / porteiro / armário / gaveta / ficha. Explicações longas ficam em `docs/` (`docs/firebase.md` tem a tabela da analogia; `docs/como-o-app-funciona.md`, o caminho de um clique). Ao mudar um comportamento documentado, atualize o documento junto.
 - **O Claude NUNCA faz commit (nem push) por conta própria.** Quando pedido, apenas gera a mensagem; quem commita é o usuário. Formato: gitmoji + resumo em português, corpo com tópicos e, no fim, `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - **Arquivos `.md` do projeto podem ser editados sem pedir confirmação**, incluindo os da pasta `.claude/` do projeto (planos, skills).
-- **A v2 é feita na branch `refactoring/v2`.** Não levar para a `master` antes do passo 4 do plano: até lá o Pages publica a raiz da `master` sem build, e o código do Vite deixaria o site fora do ar.
+- **A v2 é feita na branch `refactoring/v2`.** Ela só vai para a `master` no passo 11 do plano, depois que o dev trocar a fonte do Pages para "GitHub Actions". Até lá o Pages publica a raiz da `master` sem build, e o código do Vite deixaria o site fora do ar.
 
 ## Estado atual
 - **MVP entregue** e testado (Firefox, site publicado): https://dancarvalhodev.github.io/gerenciador-de-capsulas/. Cada push na `master` atualiza o site (hoje, "Deploy from a branch", pasta raiz).
@@ -25,7 +25,8 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **v2, passo 3a** (login e catálogo só de leitura): concluído, com o código React simplificado para leitura.
 - **v2, passo 3b** (−, +, "Fazer uma" e troca da máquina): concluído.
 - **v2, passo 3c** (editor: nova cápsula, editar e excluir): concluído. Só `temp` e `passos` usam `useState`; os outros campos usam `defaultValue` e são lidos com `FormData` ao salvar.
-- **v2, passo 3d** (lista pronta e remoção do app antigo): entregue, aguardando conferência. O app antigo (`legado/`, `css/`, `js/`) sai neste passo e continua no histórico do git; o site no ar segue com ele até o passo 4. `src/styles/styles.css` é cópia do CSS do MVP e sai no passo 5.
+- **v2, passo 3d** (lista pronta e remoção do app antigo): concluído. O app antigo continua no histórico do git. `src/styles/styles.css` é cópia do CSS do MVP e sai no passo 5.
+- **v2, passo 4** (deploy por GitHub Actions): arquivo pronto, publicação adiada pelo dev para o passo 11. `.github/workflows/deploy.yml` usa checkout v7, setup-node v7 (Node 24), upload-pages-artifact v5 e deploy-pages v5. O site no ar continua sendo o MVP até lá.
 - No WSL, o `npm run dev` às vezes perde o aviso de arquivo alterado e continua servindo a versão velha. Se a tela não refletir o código, reinicie o servidor.
 - O Firebase subiu da 12.4.0 (MVP) para a 13.5.1 para zerar o `npm audit` (falhas no `@grpc/grpc-js`). Ele declara Node 24.12 ou mais novo: com o Node 22 o `npm install` mostra avisos `EBADENGINE`, mas o build funciona.
 - Repositório: https://github.com/dancarvalhodev/gerenciador-de-capsulas, branch principal `master`.

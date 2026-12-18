@@ -135,7 +135,7 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
    - Tela mínima: botão "Entrar com Google" e, logado, o e-mail e quantas cápsulas a conta tem. Isso prova que login e Firestore funcionam pelo npm.
    - Conferir: `npm run dev` abre em `http://localhost:5173/gerenciador-de-capsulas/` e o login funciona. Antes, o dev inclui `http://localhost:5173/*` na restrição da chave no Google Cloud.
 
-3. **Migrar o app para React, com o visual antigo** (paridade primeiro, visual novo depois). Os componentes reaproveitam o `styles.css` atual, para dar para comparar lado a lado com o site no ar.
+3. ✅ **Migrar o app para React, com o visual antigo** (paridade primeiro, visual novo depois). Os componentes reaproveitam o `styles.css` atual, para dar para comparar lado a lado com o site no ar.
 
    ✅ **3a. Login e catálogo só de leitura:** hooks `useLogin`, `useCapsulas`, `usePreferencias`; componentes de cabeçalho, resumo, filtros, busca e cartão. Ordem (esgotados no fim) e filtros iguais ao `app.js`.
 
@@ -143,13 +143,12 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
 
    ✅ **3c. Editor:** diálogo de nova cápsula / editar / excluir (com a confirmação em dois toques), com os botões "Nova cápsula" e "Editar".
 
-   **3d. Lista pronta e limpeza** (entregue, aguardando conferência): diálogo "Adicionar da lista" (inclusive o botão do catálogo vazio). Depois disso, apagar `js/`, `css/` e `legado/`.
+   ✅ **3d. Lista pronta e limpeza:** diálogo "Adicionar da lista" (inclusive o botão do catálogo vazio). Depois disso, apagar `js/`, `css/` e `legado/`.
    - Conferir a lista de testes do passo 6 do MVP, agora no `npm run dev`.
 
-4. **Deploy por GitHub Actions:**
+4. ✅ **Deploy por GitHub Actions** (só o arquivo; a publicação ficou para o passo 11, por decisão do dev):
    - Criar `.github/workflows/deploy.yml` com o fluxo oficial (`actions/checkout`, `actions/setup-node` com Node 24 (exigido pelo Firebase 13) e cache de npm, `npm ci`, `npm run build`, `actions/upload-pages-artifact` com `dist/`, `actions/deploy-pages`), disparado por push na `master`.
-   - O dev muda, em Settings → Pages, a fonte de "Deploy from a branch" para **"GitHub Actions"**.
-   - Conferir: o Action fica verde, o site abre na mesma URL e o login funciona no endereço publicado.
+   - A troca da fonte do Pages, o merge na `master` e a conferência no ar estão no passo 11.
 
 5. **Visual neo-brutalista** (seção "Visual" acima):
    - `tokens.css` com as cores dos dois temas, fontes e a sombra; `base.css` com o reset e os estilos de botão, campo e foco visível.
@@ -189,7 +188,10 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
     - `docs/firebase.md`: histórico, cache offline (se ligado) e a URL nova do localhost na restrição da chave.
     - Mesmo critério de escrita do MVP: frases curtas, analogias, código curto → o que faz → analogia.
 
-11. **Testar** no site publicado e no app instalado:
+11. **Publicar e testar** no site publicado e no app instalado:
+    - Publicar, nesta ordem: o dev muda, em Settings → Pages, a fonte de "Deploy from a branch" para **"GitHub Actions"** (o site atual continua no ar); depois leva a `refactoring/v2` para a `master` e faz o push. Se a v2 chegar à `master` antes da troca, o Pages publica o código sem build e o site sai do ar.
+    - Conferir: o Action fica verde, o site abre na mesma URL e o login funciona no endereço publicado.
+    - O teste do app instalado no celular, do passo 9, também acontece aqui, porque depende do site publicado.
     - tudo da lista do MVP (login/logout, adicionar pela lista, editar/excluir, Fazer uma e −/+, sincronização entre duas abas, filtros e busca, modo da máquina, tema escuro, 375 px);
     - desfazer (inclusive dois cliques seguidos);
     - histórico registrando cada caso (fazer, ajuste, caixa, desfazer) e a regra recusando edição de ficha antiga;

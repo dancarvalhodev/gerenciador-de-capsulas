@@ -2,7 +2,7 @@
 
 Catálogo pessoal de cápsulas Nescafé Dolce Gusto: como preparar cada sabor (quantas barras de água, quente ou fria, em que ordem) e quantas bebidas ainda tem em estoque. Os dados ficam na sua conta Google, pelo Firebase, e aparecem iguais no celular e no computador.
 
-**Site:** https://dancarvalhodev.github.io/gerenciador-de-capsulas/ (no ar depois que o GitHub Pages for ativado)
+**Site:** https://dancarvalhodev.github.io/gerenciador-de-capsulas/ (hoje com a versão 1; a versão 2 vai ao ar pelo GitHub Actions quando chegar à `master`)
 
 ## O que o app faz
 - **Cartão por sabor** com as cápsulas na ordem de uso e as barras de água (1 a 7, a escala da tampa), com os ml aproximados.
