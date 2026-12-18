@@ -1,11 +1,17 @@
 // O topo da página. Sem `usuario`, mostra só o título.
 import { sairDaConta, salvarPreferencias } from "../firebase/firebase.js";
+// Importar um .css aqui faz o Vite incluir esse visual no site. Ele vale para a página toda.
+import "./Cabecalho.css";
 
 export default function Cabecalho({ usuario, maquina }) {
   return (
     <header className="top">
       <div>
-        <h1>Minhas Cápsulas</h1>
+        <h1>
+          Minhas
+          <br />
+          Cápsulas
+        </h1>
         <p className="sub">
           Quantas barras de água, quente ou gelado, e em que ordem colocar cada cápsula. Toque em
           “Fazer uma” para descontar do estoque.
@@ -39,13 +45,30 @@ function Conta({ email, idDoUsuario, maquina }) {
 
   return (
     <div className="conta">
-      <label className="machine">
-        <span className="label">Sua máquina</span>
-        <select value={maquina} onChange={trocarMaquina}>
-          <option value="auto">Com seletor de nível (Mini Me, Genio S, Infinissima Touch…)</option>
-          <option value="manual">Manual (Piccolo XS, Oblo, Esperta, Infinissima…)</option>
-        </select>
-      </label>
+      {/* Dois radios com o mesmo `name`: marcar um desmarca o outro. `checked` vem da gaveta. */}
+      <div className="selo-maquina" role="radiogroup" aria-label="Sua máquina">
+        <span>Máquina:</span>
+        <label>
+          <input
+            type="radio"
+            name="maquina"
+            value="auto"
+            checked={maquina === "auto"}
+            onChange={trocarMaquina}
+          />
+          Auto
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="maquina"
+            value="manual"
+            checked={maquina === "manual"}
+            onChange={trocarMaquina}
+          />
+          Manual
+        </label>
+      </div>
       <div className="user">
         <span className="fine">{email}</span>
         <button type="button" className="btn" onClick={sair}>

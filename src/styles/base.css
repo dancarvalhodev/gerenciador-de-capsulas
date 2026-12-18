@@ -1,0 +1,291 @@
+/* As peças usadas em vários lugares: página, títulos, botões, campos, avisos, janelas e o
+   contador −/+. O visual de cada componente fica no .css ao lado dele. */
+
+/* ---------- página ---------- */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a coluna nunca passa da largura da tela */
+  gap: 24px;
+}
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* ---------- textos ---------- */
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 400; /* a Archivo Black só tem um peso, que já é bem grosso */
+  text-transform: uppercase;
+  margin: 0;
+  line-height: 1.05;
+}
+h3 {
+  font-size: 1.15rem;
+}
+.label {
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.fine {
+  color: var(--tinta-suave);
+  font-size: 0.82rem;
+  margin: 0;
+}
+.erro {
+  color: var(--perigo);
+  font-weight: 700;
+}
+
+/* ---------- botões ---------- */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  /* Troca de cor em fade curto (filtros, opções, barras, "Excluir" armado) e o "afundar". */
+  transition:
+    background-color var(--duracao),
+    color var(--duracao),
+    transform 80ms,
+    box-shadow 80ms;
+}
+:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+.btn {
+  min-height: 44px; /* tamanho mínimo confortável para o dedo */
+  padding: 0 16px;
+  border: var(--borda);
+  border-radius: 0;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+.btn.primary {
+  background: var(--destaque);
+  color: var(--tinta-sobre-cor);
+  box-shadow: var(--sombra-botao);
+}
+/* Apertado, o botão "afunda": anda até onde estava a sombra, e a sombra some. */
+.btn.primary:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+.btn.danger {
+  color: var(--perigo);
+  border-color: var(--perigo);
+}
+.btn.danger.armed {
+  background: var(--perigo);
+  color: var(--tinta-sobre-perigo);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- campos ---------- */
+select,
+input[type="text"],
+input[type="number"],
+input[type="search"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: var(--borda);
+  border-radius: 0;
+  background: var(--superficie);
+}
+::placeholder {
+  color: var(--tinta-suave);
+  opacity: 1;
+}
+
+/* ---------- caixas de aviso: dica da máquina, login, carregando, catálogo vazio ---------- */
+.tip {
+  background: var(--superficie);
+  border: var(--borda);
+  padding: 12px 16px;
+}
+.tip p {
+  margin: 0;
+}
+.empty {
+  background: var(--superficie);
+  border: var(--borda);
+  box-shadow: var(--sombra-cartao);
+  padding: 28px 20px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.empty p {
+  margin: 0;
+  max-width: 52ch;
+}
+
+/* ---------- selos: QUENTE / GELADO, ACABANDO, ESGOTADO, "já no catálogo" ---------- */
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid var(--tinta-sobre-cor);
+  background: var(--papel);
+  color: var(--tinta-sobre-cor);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pill.low {
+  background: var(--alerta);
+}
+.pill.zero {
+  background: var(--tinta-sobre-cor);
+  color: var(--papel);
+}
+
+/* ---------- contador −/+ (cartão e lista pronta) ---------- */
+.stock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.stock button {
+  width: 44px;
+  height: 44px;
+  border: var(--borda);
+  border-radius: 0;
+  background: var(--superficie);
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+}
+.stock output {
+  min-width: 44px;
+  text-align: center;
+}
+.stock output b {
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: 1.4rem;
+}
+
+/* ---------- janelas (editor e lista pronta) ---------- */
+dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: var(--borda);
+  border-radius: 0;
+  box-shadow: var(--sombra-cartao);
+  background: var(--superficie);
+  color: var(--tinta);
+}
+dialog::backdrop {
+  background: rgba(17, 17, 17, 0.6);
+}
+.dlg {
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+.dlg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.dlg-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 480px) {
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- animações ---------- */
+/* "surgir": sobe 12 px enquanto aparece. Usada nas janelas, nos cartões e nos avisos. */
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes escurecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+dialog[open] {
+  animation: surgir var(--duracao) ease-out;
+}
+dialog[open]::backdrop {
+  animation: escurecer var(--duracao) ease-out;
+}
+.empty {
+  animation: surgir var(--duracao) ease-out;
+}
+
+/* Quem pediu ao sistema para reduzir movimento não vê animação nenhuma. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

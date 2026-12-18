@@ -1,4 +1,6 @@
 // A barra acima dos cartões: botões de filtro, campo de busca, "Adicionar da lista" e "Nova cápsula".
+import "./Filtros.css";
+
 const FILTROS = [
   { valor: "todas", texto: "Todas" },
   { valor: "cafe", texto: "Café puro" },

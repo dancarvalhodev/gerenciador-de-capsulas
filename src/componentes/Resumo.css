@@ -1,0 +1,35 @@
+/* Uma caixa dividida em 3 colunas, com borda entre elas. A última tem o fundo de alerta. */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: var(--borda);
+  box-shadow: var(--sombra-resumo);
+  background: var(--superficie);
+  font-variant-numeric: tabular-nums;
+}
+.summary > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px;
+  min-width: 0;
+}
+.summary > div + div {
+  border-left: var(--borda);
+}
+.summary b {
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1;
+}
+.summary span {
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+.summary .acabando {
+  background: var(--alerta);
+  color: var(--tinta-sobre-cor);
+}

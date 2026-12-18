@@ -25,7 +25,8 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **v2, passo 3a** (login e catálogo só de leitura): concluído, com o código React simplificado para leitura.
 - **v2, passo 3b** (−, +, "Fazer uma" e troca da máquina): concluído.
 - **v2, passo 3c** (editor: nova cápsula, editar e excluir): concluído. Só `temp` e `passos` usam `useState`; os outros campos usam `defaultValue` e são lidos com `FormData` ao salvar.
-- **v2, passo 3d** (lista pronta e remoção do app antigo): concluído. O app antigo continua no histórico do git. `src/styles/styles.css` é cópia do CSS do MVP e sai no passo 5.
+- **v2, passo 3d** (lista pronta e remoção do app antigo): concluído. O app antigo continua no histórico do git.
+- **v2, passo 5** (visual neo-brutalista): concluído. `src/styles/tokens.css` (cores, fontes, sombras, `--duracao` das animações), `src/styles/base.css` (peças usadas em vários lugares: botões, campos, selos, contador, janelas, animação `surgir`) e um `.css` ao lado de cada componente com visual próprio, importado no próprio `.jsx`. As animações somem com `prefers-reduced-motion` (no Windows, "Efeitos de animação" desligado): se "não animar", confira isso antes de mexer no código.
 - **v2, passo 4** (deploy por GitHub Actions): arquivo pronto, publicação adiada pelo dev para o passo 11. `.github/workflows/deploy.yml` usa checkout v7, setup-node v7 (Node 24), upload-pages-artifact v5 e deploy-pages v5. O site no ar continua sendo o MVP até lá.
 - No WSL, o `npm run dev` às vezes perde o aviso de arquivo alterado e continua servindo a versão velha. Se a tela não refletir o código, reinicie o servidor.
 - O Firebase subiu da 12.4.0 (MVP) para a 13.5.1 para zerar o `npm audit` (falhas no `@grpc/grpc-js`). Ele declara Node 24.12 ou mais novo: com o Node 22 o `npm install` mostra avisos `EBADENGINE`, mas o build funciona.
@@ -65,5 +66,6 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 
 ## Rodar e testar
 - v2: `npm install`, `npm run dev` e abrir `http://localhost:5173/gerenciador-de-capsulas/`. `npm run build` gera a pasta `dist/`.
+- Não rodar `npm ci --dry-run`: no npm 9 ele apaga a `node_modules` mesmo sendo simulação. Para conferir o `package-lock.json`, basta o `npm run build` depois de um `npm ci` de verdade.
 - Deploy, a partir do passo 4: GitHub Actions roda `npm ci` e `npm run build` a cada push na `master` e publica a `dist/`.
 - Não há testes automatizados. Verifique no navegador: login/logout, adicionar pela lista, editar/excluir, "Fazer uma" e −/+, sincronização entre duas abas, filtros e busca, modo da máquina, tema escuro, largura de 375 px.

@@ -150,7 +150,7 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
    - Criar `.github/workflows/deploy.yml` com o fluxo oficial (`actions/checkout`, `actions/setup-node` com Node 24 (exigido pelo Firebase 13) e cache de npm, `npm ci`, `npm run build`, `actions/upload-pages-artifact` com `dist/`, `actions/deploy-pages`), disparado por push na `master`.
    - A troca da fonte do Pages, o merge na `master` e a conferência no ar estão no passo 11.
 
-5. **Visual neo-brutalista** (seção "Visual" acima):
+5. ✅ **Visual neo-brutalista** (seção "Visual" acima). O selo da máquina virou dois radios ("MÁQUINA: [AUTO] [MANUAL]"), a pedido do dev. Animações simples de 160 ms (janelas e cartões surgem, cores trocam em fade), desligadas para quem pede ao sistema para reduzir movimento.
    - `tokens.css` com as cores dos dois temas, fontes e a sombra; `base.css` com o reset e os estilos de botão, campo e foco visível.
    - Aplicar em todas as telas: login, catálogo, editor, lista pronta. Diálogos seguem a mesma linguagem (caixa com borda grossa e sombra dura).
    - Apagar o `styles.css` antigo.

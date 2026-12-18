@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LISTA_PRONTA } from "../dados.js";
 import { acessarCapsulasDoUsuario, somarNoArmario } from "../firebase/firebase.js";
+import "./ListaPronta.css";
 
 // Procura no catálogo um sabor com o mesmo nome, sem ligar para maiúsculas.
 function acharNoCatalogo(capsulas, nome) {

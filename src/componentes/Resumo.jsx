@@ -1,5 +1,6 @@
-// Os três números do topo: total de bebidas, quantos sabores e quantos acabando.
+// Os três números do topo: quantos sabores, total de bebidas e quantos acabando.
 import { estaAcabando, quantidadeEmEstoque } from "../utils/capsulas.js";
+import "./Resumo.css";
 
 export default function Resumo({ capsulas }) {
   // Devolver null é dizer ao React: não desenhe nada.
@@ -16,14 +17,14 @@ export default function Resumo({ capsulas }) {
   return (
     <div className="summary">
       <div>
-        <b>{totalDeBebidas}</b>
-        <span>bebidas no estoque</span>
-      </div>
-      <div>
         <b>{capsulas.length}</b>
         <span>sabores</span>
       </div>
       <div>
+        <b>{totalDeBebidas}</b>
+        <span>bebidas</span>
+      </div>
+      <div className="acabando">
         <b>{saboresAcabando}</b>
         <span>acabando ou esgotados</span>
       </div>

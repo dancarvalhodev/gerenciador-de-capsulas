@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ML_POR_BARRA } from "../dados.js";
 import { acessarCapsulasDoUsuario } from "../firebase/firebase.js";
+import "./EditorDeCapsula.css";
 
 const NIVEIS_DE_AGUA = [1, 2, 3, 4, 5, 6, 7];
 const SABOR_VAZIO = {

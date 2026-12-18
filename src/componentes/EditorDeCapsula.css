@@ -1,0 +1,62 @@
+/* O que só o editor tem: botões de escolha (água, quantas cápsulas), blocos de cada cápsula
+   e as 7 barras clicáveis. A janela em si está em base.css. */
+.seg {
+  display: inline-flex;
+  border: var(--borda);
+}
+.seg button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--superficie);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+.seg button + button {
+  border-left: var(--borda);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--tinta);
+  color: var(--fundo);
+}
+
+/* Cada bloco de cápsula ganha a cor da temperatura escolhida, como a faixa do cartão. */
+.step-edit {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: var(--borda);
+  color: var(--tinta-sobre-cor);
+  transition: background-color var(--duracao); /* troca quente/fria em fade */
+}
+.hot-c .step-edit {
+  background: var(--quente);
+}
+.cold-c .step-edit {
+  background: var(--frio);
+}
+.step-edit input {
+  color: var(--tinta);
+}
+
+.ledpick {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ledpick button {
+  width: 40px;
+  height: 40px;
+  border: var(--borda);
+  border-color: var(--tinta-sobre-cor);
+  background: var(--papel);
+  color: var(--tinta-sobre-cor);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+}
+.ledpick button.on {
+  background: var(--tinta-sobre-cor);
+  color: var(--papel);
+}

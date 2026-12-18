@@ -2,7 +2,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
-import "./styles/styles.css";
+// As cores primeiro, porque o base.css e o CSS de cada componente usam as variáveis delas.
+import "./styles/tokens.css";
+import "./styles/base.css";
 
 // A <div id="raiz"> está vazia no index.html; o React desenha o app inteiro dentro dela.
 const raiz = createRoot(document.getElementById("raiz"));

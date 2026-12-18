@@ -1,0 +1,43 @@
+/* As cores, fontes, bordas e sombras do app (visual neo-brutalista, seção "Visual" do plano).
+   Os outros arquivos de CSS só usam estas variáveis: para mudar uma cor, mude aqui. */
+:root {
+  --fundo: #fff6dc; /* fundo da página */
+  --superficie: #ffffff; /* cartões, campos, filtros inativos */
+  --tinta: #111111; /* texto, bordas, sombras e barras acesas */
+  --tinta-suave: #4d483b; /* texto secundário */
+  --destaque: #ffd23f; /* botão principal e selo da máquina */
+  --quente: #ff9b6a; /* faixa do cartão quente */
+  --frio: #8ecbff; /* faixa do cartão gelado */
+  --alerta: #ff7a45; /* selo "Acabando" e coluna "acabando" do resumo */
+  --esgotado: #d9d2bf; /* faixa do cartão esgotado */
+  --perigo: #c1121f; /* botão "Excluir" armado */
+  --tinta-sobre-perigo: #ffffff;
+  --tinta-sobre-cor: #111111; /* texto sobre destaque, quente, frio, alerta e esgotado */
+  --papel: #ffffff; /* fundo dos selos sobre a faixa colorida: claro nos dois temas */
+
+  --fonte-titulo: "Archivo Black", "Arial Black", sans-serif;
+  --fonte-rotulo: "Space Mono", ui-monospace, monospace;
+  --fonte-texto: "Archivo", system-ui, sans-serif;
+
+  --borda: 3px solid var(--tinta);
+  --sombra-cartao: 6px 6px 0 var(--tinta);
+  --sombra-resumo: 5px 5px 0 var(--tinta);
+  --sombra-botao: 3px 3px 0 var(--tinta);
+
+  --duracao: 160ms; /* tempo das animações: curto, só para não ficar seco */
+
+  color-scheme: light;
+}
+
+/* Tema escuro: segue o aparelho. Fundo escuro e tinta creme; as cores de destaque não mudam. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #111111;
+    --superficie: #1c1c1c;
+    --tinta: #fff6dc;
+    --tinta-suave: #cfc7ae;
+    --perigo: #ff8a8a;
+    --tinta-sobre-perigo: #111111;
+    color-scheme: dark;
+  }
+}

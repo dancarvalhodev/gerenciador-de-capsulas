@@ -1,0 +1,132 @@
+/* A grade de cartões e o cartão de um sabor: faixa colorida no topo, passos e rodapé. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr auto; /* topo, corpo esticado, rodapé sempre embaixo */
+  min-width: 0;
+  border: var(--borda);
+  box-shadow: var(--sombra-cartao);
+  background: var(--superficie);
+  animation: surgir var(--duracao) ease-out; /* a animação "surgir" está em base.css */
+}
+
+/* ---------- faixa do topo: a cor diz a temperatura ---------- */
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: var(--borda);
+  color: var(--tinta-sobre-cor);
+  transition: background-color var(--duracao); /* a faixa fica bege aos poucos ao esgotar */
+}
+.hot-c .card-head {
+  background: var(--quente);
+}
+.cold-c .card-head {
+  background: var(--frio);
+}
+.out .card-head {
+  background: var(--esgotado);
+}
+.card-head > div {
+  min-width: 0;
+}
+.card-head h3 {
+  overflow-wrap: anywhere;
+}
+.cat {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- selos à direita da faixa (o visual de cada selo está em base.css) ---------- */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ---------- corpo: um passo por linha ---------- */
+.card-body {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 14px;
+}
+.steps {
+  display: grid;
+  gap: 10px;
+}
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.step .what {
+  flex: 1 1 100%;
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+.step .how {
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.leds {
+  display: inline-flex;
+  gap: 4px;
+}
+.leds i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--tinta);
+  background: var(--superficie);
+  transition: background-color var(--duracao);
+}
+.leds i.on {
+  background: var(--tinta);
+}
+.note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--tinta-suave);
+}
+
+/* ---------- rodapé: −, estoque, +, Editar e Fazer uma ---------- */
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: var(--borda);
+}
+.card-foot output {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+.card-foot output span {
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}

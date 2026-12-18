@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ML_POR_BARRA, NOMES_DAS_CATEGORIAS } from "../dados.js";
 import { acessarCapsulasDoUsuario, somarNoArmario } from "../firebase/firebase.js";
 import { estaAcabando, quantidadeEmEstoque } from "../utils/capsulas.js";
+import "./CartaoDoSabor.css";
 
 // A escala de água impressa na tampa vai de 1 a 7 barras.
 const NIVEIS_DE_AGUA = [1, 2, 3, 4, 5, 6, 7];
@@ -44,11 +45,14 @@ export default function CartaoDoSabor({ capsula, maquina, idDoUsuario, abrirEdic
   const temDuasCapsulas = passos.length > 1;
   const gelada = capsula.temp === "frio";
 
-  // As classes do CSS: a cor das luzinhas e o cartão apagado quando esgota.
+  // As classes do CSS: a cor da faixa do topo (quente, gelado ou esgotado).
   let classes = "card";
   if (gelada) classes += " cold-c";
   else classes += " hot-c";
   if (esgotado) classes += " out";
+
+  let bebidas = "bebidas";
+  if (estoque === 1) bebidas = "bebida";
 
   return (
     <article className={classes}>
@@ -61,25 +65,21 @@ export default function CartaoDoSabor({ capsula, maquina, idDoUsuario, abrirEdic
           </div>
         </div>
         <div className="pills">
-          {gelada && <span className="pill cold">Água fria</span>}
-          {!gelada && <span className="pill hot">Água quente</span>}
           <SeloDeEstoque capsula={capsula} />
+          {gelada && <span className="pill">Gelado</span>}
+          {!gelada && <span className="pill">Quente</span>}
         </div>
       </div>
 
-      <div className="steps">
-        {passos.map((passo, indice) => (
-          <PassoDePreparo
-            key={indice}
-            passo={passo}
-            numero={indice + 1}
-            temDuasCapsulas={temDuasCapsulas}
-            maquina={maquina}
-          />
-        ))}
-      </div>
+      <div className="card-body">
+        <div className="steps">
+          {passos.map((passo, indice) => (
+            <PassoDePreparo key={indice} passo={passo} numero={indice + 1} maquina={maquina} />
+          ))}
+        </div>
 
-      {capsula.nota && <p className="note">{capsula.nota}</p>}
+        {capsula.nota && <p className="note">{capsula.nota}</p>}
+      </div>
 
       <div className="card-foot">
         <div className="stock">
@@ -93,7 +93,8 @@ export default function CartaoDoSabor({ capsula, maquina, idDoUsuario, abrirEdic
             −
           </button>
           <output>
-            <b>{estoque}</b> {estoque === 1 ? "bebida" : "bebidas"}
+            <b>{estoque}</b>
+            <span>{bebidas}</span>
           </output>
           <button
             type="button"
@@ -132,42 +133,25 @@ function SeloDeEstoque({ capsula }) {
   return null; // tem bastante: sem selo
 }
 
-// Uma linha do cartão: qual cápsula colocar e quanta água usar.
-function PassoDePreparo({ passo, numero, temDuasCapsulas, maquina }) {
-  const ml = `≈${passo.barras * ML_POR_BARRA} ml`;
-
-  let barras = `${passo.barras} barras`;
-  if (passo.barras === 1) barras = "1 barra";
-
-  // Na máquina com seletor, o destaque são as barras; na manual, até onde encher o copo.
-  let destaque = barras;
-  let complemento = ml;
-  if (maquina === "manual") {
-    destaque = `pare em ${ml}`;
-    complemento = barras;
-  }
-
-  let ordem = "1";
-  let nomeDaCapsula = passo.rotulo;
-  if (temDuasCapsulas) {
-    ordem = `${numero}ª`;
-    nomeDaCapsula = `${numero}ª cápsula: ${passo.rotulo}`;
-  }
+// Uma linha do cartão: "1. LEITE", as 7 barras e quanta água usar.
+function PassoDePreparo({ passo, numero, maquina }) {
+  // Na máquina com seletor, mostra as barras; na manual, até onde encher o copo.
+  let quantidade = `${passo.barras} barras`;
+  if (passo.barras === 1) quantidade = "1 barra";
+  if (maquina === "manual") quantidade = `pare em ≈${passo.barras * ML_POR_BARRA} ml`;
 
   return (
     <div className="step">
-      <span className="ord">{ordem}</span>
-      <span className="what">{nomeDaCapsula}</span>
-      <span className="how">
-        <BarrasDeAgua barras={passo.barras} />
-        <em>{destaque}</em>
-        <span>{complemento}</span>
+      <span className="what">
+        {numero}. {passo.rotulo}
       </span>
+      <BarrasDeAgua barras={passo.barras} />
+      <span className="how">{quantidade}</span>
     </div>
   );
 }
 
-// As 7 "luzinhas" do painel da máquina, com as primeiras `barras` acesas.
+// Os 7 quadradinhos do painel da máquina, com os primeiros `barras` acesos.
 function BarrasDeAgua({ barras }) {
   return (
     <span className="leds" aria-hidden="true">
