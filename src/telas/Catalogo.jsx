@@ -1,5 +1,6 @@
-// A aba Catálogo: dica, resumo, filtros, os cartões e a janela de editar um sabor.
+// A aba Catálogo: dica, resumo, filtros, os cartões, a janela de editar e o aviso de desfazer.
 import { useState } from "react";
+import AvisoDesfazer from "../componentes/AvisoDesfazer.jsx";
 import CartaoDoSabor from "../componentes/CartaoDoSabor.jsx";
 import DicaDaMaquina from "../componentes/DicaDaMaquina.jsx";
 import EditorDeCapsula from "../componentes/EditorDeCapsula.jsx";
@@ -11,6 +12,7 @@ export default function Catalogo({ capsulas, falhou, idDoUsuario, maquina, irPar
   const [filtro, setFiltro] = useState("todas");
   const [busca, setBusca] = useState("");
   const [capsulaEmEdicao, setCapsulaEmEdicao] = useState(null); // null = editor fechado
+  const [ultimaMudanca, setUltimaMudanca] = useState(null); // null = sem aviso de desfazer
 
   function abrirEdicao(capsula) {
     setCapsulaEmEdicao(capsula);
@@ -18,6 +20,15 @@ export default function Catalogo({ capsulas, falhou, idDoUsuario, maquina, irPar
 
   function fecharEditor() {
     setCapsulaEmEdicao(null);
+  }
+
+  // Um objeto novo a cada mudança: é isso que faz o aviso novo recomeçar os 5 segundos.
+  function avisarMudanca(capsula, variacao) {
+    setUltimaMudanca({ capsula: capsula, variacao: variacao });
+  }
+
+  function fecharAviso() {
+    setUltimaMudanca(null);
   }
 
   // O filtro, a busca e o editor moram aqui porque a lista de cartões depende deles.
@@ -34,8 +45,12 @@ export default function Catalogo({ capsulas, falhou, idDoUsuario, maquina, irPar
         maquina={maquina}
         idDoUsuario={idDoUsuario}
         abrirEdicao={abrirEdicao}
+        avisarMudanca={avisarMudanca}
         irParaAdicionar={irParaAdicionar}
       />
+      {ultimaMudanca !== null && (
+        <AvisoDesfazer mudanca={ultimaMudanca} idDoUsuario={idDoUsuario} fechar={fecharAviso} />
+      )}
       {/* Fechado, o editor nem existe: cada abertura começa do zero, com os dados certos. */}
       {capsulaEmEdicao !== null && (
         <EditorDeCapsula
@@ -61,6 +76,7 @@ function ListaDeCartoes({
   maquina,
   idDoUsuario,
   abrirEdicao,
+  avisarMudanca,
   irParaAdicionar,
 }) {
   // Primeiro, os casos em que não há cartões para mostrar.
@@ -92,6 +108,7 @@ function ListaDeCartoes({
           maquina={maquina}
           idDoUsuario={idDoUsuario}
           abrirEdicao={abrirEdicao}
+          avisarMudanca={avisarMudanca}
         />
       ))}
     </div>

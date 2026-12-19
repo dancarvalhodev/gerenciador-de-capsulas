@@ -8,7 +8,13 @@ import "./CartaoDoSabor.css";
 // A escala de água impressa na tampa vai de 1 a 7 barras.
 const NIVEIS_DE_AGUA = [1, 2, 3, 4, 5, 6, 7];
 
-export default function CartaoDoSabor({ capsula, maquina, idDoUsuario, abrirEdicao }) {
+export default function CartaoDoSabor({
+  capsula,
+  maquina,
+  idDoUsuario,
+  abrirEdicao,
+  avisarMudanca,
+}) {
   // Cada cartão tem o seu `gravando`: enquanto um grava, os outros continuam livres.
   const [gravando, setGravando] = useState(false);
 
@@ -18,6 +24,7 @@ export default function CartaoDoSabor({ capsula, maquina, idDoUsuario, abrirEdic
     try {
       const fichas = acessarCapsulasDoUsuario(idDoUsuario);
       await fichas.atualizar(capsula.id, { estoque: somarNoArmario(variacao) });
+      avisarMudanca(capsula, variacao); // só depois de gravar: o Catalogo mostra o "Desfazer"
     } catch (erro) {
       console.warn(erro);
     }

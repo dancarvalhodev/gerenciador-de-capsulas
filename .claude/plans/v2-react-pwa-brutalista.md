@@ -162,12 +162,12 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
    - `NavInferior` com as abas Catálogo, Adicionar e Histórico (por enquanto, Histórico mostra "em breve"). "Adicionar" reúne "Nova cápsula" e "Adicionar da lista", que saem da barra de ferramentas.
    - Trocar de aba não muda a URL (sem roteador): a aba fica num `useState`, e o botão voltar do celular sai do app. Decisão do dev: sem `#catalogo` no endereço.
 
-   **6b. Lista com os sabores do usuário** (entregue, aguardando conferência). Sabores novos na `LISTA_PRONTA` (pesquisa de dez/2026, barras estimadas): Starbucks Espresso Roast, Caffè Matinal, Café Caseiro, Cappuccino Moça Doce de Leite, Mochaccino Canela e Nesquik.
+   ✅ **6b. Lista com os sabores do usuário.** Sabores novos na `LISTA_PRONTA` (pesquisa de dez/2026, barras estimadas): Starbucks Espresso Roast, Caffè Matinal, Café Caseiro, Cappuccino Moça Doce de Leite, Mochaccino Canela e Nesquik.
    - "Adicionar da lista" mostra a `LISTA_PRONTA` **mais os sabores que o usuário criou** (os do catálogo que não estão na lista pronta, comparando o nome sem diferenciar maiúsculas). Assim, uma cápsula recém-lançada é cadastrada uma vez e depois só ganha estoque pela lista. Não muda os dados nem as regras do Firebase; excluir o sabor do catálogo também o tira da lista.
    - Busca por nome na lista e, no fim dela, o botão "Não achou? Criar sabor", que abre o formulário de nova cápsula com o nome buscado já preenchido.
    - Completar a `LISTA_PRONTA` com os sabores vendidos hoje no Brasil (pesquisar os nomes; as barras continuam sendo sugestões, para conferir na tampa).
 
-   **6c. Desfazer:**
+   **6c. Desfazer** (entregue, aguardando conferência):
    - `AvisoDesfazer`: depois de "Fazer uma", `−` ou `+`, mostra "NOME −1" por 5 segundos com "DESFAZER", que grava a variação contrária. Um aviso novo substitui o anterior.
 
 7. **Histórico de consumo:**

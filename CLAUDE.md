@@ -28,6 +28,7 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **v2, passo 3d** (lista pronta e remoção do app antigo): concluído. O app antigo continua no histórico do git.
 - **v2, passo 5** (visual neo-brutalista): concluído. `src/styles/tokens.css` (cores, fontes, sombras, `--duracao` das animações), `src/styles/base.css` (peças usadas em vários lugares: botões, campos, selos, contador, janelas, animação `surgir`) e um `.css` ao lado de cada componente com visual próprio, importado no próprio `.jsx`. Na barra das abas, a cor troca sem fade: com fade, fundo e texto passavam pelo mesmo cinza e a barra piscava. As animações somem com `prefers-reduced-motion` (no Windows, "Efeitos de animação" desligado): se "não animar", confira isso antes de mexer no código.
 - **v2, passo 6a** (navegação inferior): concluído. As cápsulas são observadas uma vez, no `App.jsx`, e descem para as abas (Catálogo, Adicionar, Histórico "em breve"). A aba fica num `useState`, sem mudar a URL.
+- **v2, passo 6b** (lista com os sabores do usuário): concluído. "Adicionar da lista" mostra a `LISTA_PRONTA` mais os sabores criados pelo usuário (`montarListaDeSabores`), com busca e "Criar sabor", que abre o editor por cima da lista com o nome buscado. As quantidades ficam guardadas pelo nome do sabor.
 - **v2, passo 4** (deploy por GitHub Actions): arquivo pronto, publicação adiada pelo dev para o passo 11. `.github/workflows/deploy.yml` usa checkout v7, setup-node v7 (Node 24), upload-pages-artifact v5 e deploy-pages v5. O site no ar continua sendo o MVP até lá.
 - No WSL, o `npm run dev` às vezes perde o aviso de arquivo alterado e continua servindo a versão velha. Se a tela não refletir o código, reinicie o servidor.
 - O Firebase subiu da 12.4.0 (MVP) para a 13.5.1 para zerar o `npm audit` (falhas no `@grpc/grpc-js`). Ele declara Node 24.12 ou mais novo: com o Node 22 o `npm install` mostra avisos `EBADENGINE`, mas o build funciona.
@@ -60,6 +61,9 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - O arquivo de configuração (`src/firebase/config.js`) contém chaves públicas do app Web; pode ser commitado. O GitHub acusa a `apiKey` como vazada: é falso positivo (alerta fechado). A chave está restrita por site no Google Cloud (localhost:8000, dancarvalhodev.github.io, minhas-capsulas.firebaseapp.com); ao testar em outra porta ou domínio, é preciso incluí-lo lá (a v2 precisa de `localhost:5173`, no passo 2). A segurança fica em `firebase/firestore.rules` (só o dono do `uid` lê/escreve `users/{uid}` e `users/{uid}/capsulas`).
 - Config do console (provedor Google, domínios autorizados, regras) é feita pelo usuário; o Claude orienta, não tem acesso.
 - **O usuário não conhece Firebase.** Ao explicar qualquer coisa do Firebase, use português simples, sem jargão, com analogias e um passo de cada vez (veja o critério no passo 2 do plano do MVP).
+
+## Respostas
+- **Resumo é resumo.** Relatórios de etapa e respostas ao dev são curtos: uma linha por arquivo, a ideia principal em poucas frases, só os passos de teste que importam. Detalhes e casos raros só se o dev perguntar.
 
 ## Formatação
 - Prettier com `.prettierrc` (largura 100): `npx --yes prettier@3.3.3 --write index.html vite.config.js src`. Não vira dependência do projeto.
