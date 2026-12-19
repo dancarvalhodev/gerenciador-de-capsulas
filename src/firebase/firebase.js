@@ -8,7 +8,9 @@ import {
   signOut,
 } from "firebase/auth";
 import {
-  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   collection,
   doc,
   onSnapshot,
@@ -23,7 +25,11 @@ import { firebaseConfig } from "./config.js";
 // Vai até a casa pelo endereço e pega o porteiro (login) e o armário (dados).
 const conexaoFirebase = initializeApp(firebaseConfig);
 const porteiro = getAuth(conexaoFirebase);
-const armario = getFirestore(conexaoFirebase);
+// Cópia do armário guardada no aparelho: o catálogo abre sem internet, e o que for mudado
+// offline é levado ao armário de verdade quando a conexão voltar. Vale para várias abas.
+const armario = initializeFirestore(conexaoFirebase, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+});
 
 /* ---------- login (o porteiro) ---------- */
 

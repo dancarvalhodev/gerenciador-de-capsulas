@@ -9,7 +9,7 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 
 ## Regras de trabalho
 - **MVP sempre.** Faça o mínimo que entrega o objetivo. Ideias extras vão para o "Roadmap" no plano, não para o código.
-- **Vite + React 19, em JavaScript** (sem TypeScript). Dependências via **npm**, com versões fixas no `package-lock.json`; só entram as previstas no plano (Firebase 13.5.1 pelo pacote `firebase`, `vite-plugin-pwa`). Sem Tailwind, sem biblioteca de componentes e sem roteador. Fontes pelo Google Fonts.
+- **Vite + React 19, em JavaScript** (sem TypeScript). Dependências via **npm**, com versões fixas no `package-lock.json`; só entram as previstas no plano (Firebase 13.5.1 pelo pacote `firebase`, `vite-plugin-pwa`). Sem Tailwind, sem biblioteca de componentes e sem roteador. Fontes do Google Fonts **copiadas no projeto** (`src/fontes/*.woff2`, `@font-face` em `src/styles/fontes.css`), para o app ficar igual sem internet.
 - **CSS puro**, com tokens em variáveis (`src/styles/tokens.css`) e um arquivo por componente quando fizer sentido. Não colocar `<style>` nem `<script>` inline no HTML.
 - **Arquivos separados por assunto** em `src/` (veja "Arquitetura"). Só `src/firebase/firebase.js` importa o SDK do Firebase.
 - **Código legível para quem não conhece Firebase.** Nomes em português que dizem a ação (`entrarComGoogle`, `observarLogin`, `quantidadeEmEstoque`), sem abreviações de uma letra fora de callbacks curtos. Comentários curtos, de uma linha: o *porquê* e as chamadas ao Firebase, usando a analogia casa / porteiro / armário / gaveta / ficha. Explicações longas ficam em `docs/` (`docs/firebase.md` tem a tabela da analogia; `docs/como-o-app-funciona.md`, o caminho de um clique). Ao mudar um comportamento documentado, atualize o documento junto.
@@ -30,7 +30,8 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **v2, passo 6a** (navegação inferior): concluído. As cápsulas são observadas uma vez, no `App.jsx`, e descem para as abas (Catálogo e Adicionar). A aba fica num `useState`, sem mudar a URL.
 - **v2, passo 6b** (lista com os sabores do usuário): concluído. "Adicionar da lista" mostra a `LISTA_PRONTA` mais os sabores criados pelo usuário (`montarListaDeSabores`), com busca e "Criar sabor", que abre o editor por cima da lista com o nome buscado. As quantidades ficam guardadas pelo nome do sabor.
 - **v2, passo 6c** (desfazer): concluído. `AvisoDesfazer` mostra "NOME −1" por 5 segundos; desfazer grava a variação contrária com `somarNoArmario`. A última mudança fica num `useState` do `Catalogo`.
-- **v2, passo 7** (backup em JSON): entregue, aguardando conferência. Importar apaga o catálogo e grava o do arquivo (`trocarTodas`); `versao: 2`.
+- **v2, passo 7** (backup em JSON): concluído. Importar apaga o catálogo e grava o do arquivo (`trocarTodas`); `versao: 2`.
+- **v2, passo 8** (PWA): entregue, aguardando conferência. `vite-plugin-pwa` 2.0.0 (dev). O `npm audit` acusa 4 falhas moderadas no `glob`/`minimatch` do `workbox-build`: só rodam no build, não vão para o site. O service worker só existe no build: para testar, `npm run build` e `npm run preview -- --port 5173` (a chave do Firebase só aceita a porta 5173).
 - **Máquina manual removida** (decisão do dev, depois do passo 7): saíram o selo AUTO/MANUAL, a dica do topo, os ml (`ML_POR_BARRA`), o `usePreferencias` e as funções de preferências do `firebase.js`. O campo `maquina` que já existe em `users/{uid}` ficou sem uso, sem problema.- **v2, passo 4** (deploy por GitHub Actions): arquivo pronto, publicação adiada pelo dev para o passo 10. `.github/workflows/deploy.yml` usa checkout v7, setup-node v7 (Node 24), upload-pages-artifact v5 e deploy-pages v5. O site no ar continua sendo o MVP até lá.
 - No WSL, o `npm run dev` às vezes perde o aviso de arquivo alterado e continua servindo a versão velha. Se a tela não refletir o código, reinicie o servidor.
 - O Firebase subiu da 12.4.0 (MVP) para a 13.5.1 para zerar o `npm audit` (falhas no `@grpc/grpc-js`). Ele declara Node 24.12 ou mais novo: com o Node 22 o `npm install` mostra avisos `EBADENGINE`, mas o build funciona.
@@ -47,7 +48,7 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - Ajustes de estoque usam `somarNoArmario(n)` (`increment()` do Firestore) para não perder atualizações concorrentes.
 - O React já escapa os textos do usuário: **não usar `dangerouslySetInnerHTML`**.
 - **Só máquina com seletor de barras.** O suporte à máquina manual foi removido (decisão do dev): sem selo AUTO/MANUAL, sem ml e sem preferências em `users/{uid}`.
-- **Sem `localStorage` próprio.** O filtro não é persistido (abre em "Todas"). O cache offline do Firestore só é ligado no passo 8, com o ok do usuário.
+- **Sem `localStorage` próprio.** O filtro não é persistido (abre em "Todas"). O cache offline do Firestore (`persistentLocalCache`, no `firebase.js`) está ligado desde o passo 8, com o ok do usuário.
 - Constantes (`dados.js`): `NOMES_DAS_CATEGORIAS`, `LIMITE_ACABANDO = 2`, `LISTA_PRONTA` (valores estimados).
 - Tema: tokens CSS em `:root`, modo escuro via `prefers-color-scheme`. Cores, fontes e formas estão na seção "Visual" do plano.
 

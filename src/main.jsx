@@ -2,7 +2,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
-// As cores primeiro, porque o base.css e o CSS de cada componente usam as variáveis delas.
+// Fontes e cores primeiro, porque o base.css e o CSS de cada componente usam as variáveis.
+import "./styles/fontes.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 

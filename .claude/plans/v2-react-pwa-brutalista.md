@@ -37,7 +37,7 @@ Referência: canvas "Minhas Cápsulas — direções visuais", artboard C. Os va
 
 **Tema escuro**: inverter a lógica, mantendo o contraste duro. `--fundo #111111`, `--superficie #1c1c1c`, `--tinta #fff6dc` (texto, bordas e sombras claras), destaques iguais (texto escuro sobre eles). Seguir `prefers-color-scheme`, como hoje.
 
-**Tipografia** (Google Fonts)
+**Tipografia** (do Google Fonts, com cópia local em `src/fontes/`)
 - Títulos e números: **Archivo Black**, em caixa alta (`text-transform: uppercase`).
 - Rótulos, botões, filtros, selos: **Space Mono** 700, caixa alta, 11 a 14 px.
 - Texto corrido: **Archivo** 500/700.
@@ -151,12 +151,12 @@ Sem ids do Firestore (backup do catálogo). `versao` é a versão do app (2). Im
    ✅ **6c. Desfazer:**
    - `AvisoDesfazer`: depois de "Fazer uma", `−` ou `+`, mostra "NOME −1" por 5 segundos com "DESFAZER", que grava a variação contrária. Um aviso novo substitui o anterior.
 
-7. **Backup em JSON** (entregue, aguardando conferência). A confirmação usa o `confirm()` do navegador, sem janela própria.
+7. ✅ **Backup em JSON.** A confirmação usa o `confirm()` do navegador, sem janela própria.
    - Na aba Adicionar (ou num menu da conta), "Exportar backup" baixa `minhas-capsulas-AAAA-MM-DD.json`.
    - "Importar backup" abre o seletor de arquivo, valida o JSON (`app`, `versao`, campos de cada sabor, `barras` de 1 a 7, `estoque` ≥ 0) e avisa que o catálogo atual será apagado. Só troca tudo depois da confirmação.
    - Arquivo inválido mostra uma mensagem clara e não grava nada.
 
-8. **PWA:**
+8. **PWA** (entregue, aguardando conferência). `vite-plugin-pwa` 2.0.0; ícones em `public/icones/` (SVG convertido com o `qlmanage` do macOS); cache offline do Firestore ligado, com o ok do dev. As fontes foram copiadas para `src/fontes/` (só "latin"), a pedido do dev, e entram no cache do service worker: sem internet, o app fica igual.
    - `vite-plugin-pwa` com manifest em português (`name: "Minhas Cápsulas"`, `short_name: "Cápsulas"`, `theme_color` e `background_color` do tema, `display: "standalone"`, `start_url` e `scope` com o caminho base).
    - Ícones 192 e 512 px e uma versão maskable, no estilo do visual (caixa amarela com borda preta e a letra "C" ou uma cápsula simples).
    - Perguntar ao dev se liga o cache offline do Firestore (`persistentLocalCache`). Com ele, o catálogo abre sem internet e os cliques são gravados quando a conexão voltar.

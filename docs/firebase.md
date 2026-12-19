@@ -99,9 +99,13 @@ Este é o único arquivo que conversa com o Firebase. O resto do app só usa as 
 ```js
 const conexaoFirebase = initializeApp(firebaseConfig);
 const porteiro = getAuth(conexaoFirebase);
-const armario = getFirestore(conexaoFirebase);
+const armario = initializeFirestore(conexaoFirebase, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+});
 ```
 Vai até a casa pelo endereço e pega o porteiro e o armário dela.
+
+O `persistentLocalCache` é o **cache offline**: uma cópia do armário guardada no próprio aparelho (no IndexedDB do navegador). Sem internet, o app abre o catálogo por essa cópia, e os cliques (Fazer uma, −/+) ficam anotados até a conexão voltar, quando são levados ao armário de verdade. O `persistentMultipleTabManager` deixa a cópia funcionar com o app aberto em mais de uma aba.
 
 **Login**
 ```js

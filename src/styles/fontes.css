@@ -1,0 +1,22 @@
+/* As fontes do app, copiadas do Google Fonts para src/fontes/ (só o conjunto "latin", que
+   cobre o português). Ficam no próprio site: o app instalado mostra as mesmas letras sem
+   internet. O Vite inclui os arquivos no build e o service worker os guarda no aparelho. */
+@font-face {
+  font-family: "Archivo Black";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fontes/archivo-black.woff2") format("woff2");
+}
+/* O Archivo é uma fonte variável: um arquivo só serve do peso 500 ao 700. */
+@font-face {
+  font-family: "Archivo";
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("../fontes/archivo.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fontes/space-mono-bold.woff2") format("woff2");
+}
