@@ -1,10 +1,9 @@
-// A barra presa no pé da tela, com as três abas: Catálogo, Adicionar e Histórico.
+// A barra presa no pé da tela, com as duas abas: Catálogo e Adicionar.
 import "./NavInferior.css";
 
 const ABAS = [
   { valor: "catalogo", texto: "Catálogo" },
   { valor: "adicionar", texto: "Adicionar" },
-  { valor: "historico", texto: "Histórico" },
 ];
 
 // A aba aberta e o `setAba` vêm do App: este componente só mostra e avisa o clique.

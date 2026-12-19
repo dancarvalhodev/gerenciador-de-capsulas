@@ -1,7 +1,7 @@
 # Plano: Minhas Cápsulas v2 (React, PWA e visual neo-brutalista)
 
 ## Objetivo
-Levar o MVP (já no ar) para uma versão de produto: **Vite + React em JavaScript**, **visual neo-brutalista**, **PWA instalável**, **backup em JSON** e **melhorias de UX** (desfazer, navegação inferior, histórico de consumo). Os dados continuam no mesmo Firebase, no mesmo formato: quem já usa o app não perde nada.
+Levar o MVP (já no ar) para uma versão de produto: **Vite + React em JavaScript**, **visual neo-brutalista**, **PWA instalável**, **backup em JSON** e **melhorias de UX** (desfazer, navegação inferior, lista com os sabores do usuário). Os dados continuam no mesmo Firebase, no mesmo formato: quem já usa o app não perde nada.
 
 O plano do MVP (`mvp-github-pages-firebase.md`) fica como histórico. A partir daqui, este é o plano atual.
 
@@ -13,8 +13,8 @@ O plano do MVP (`mvp-github-pages-firebase.md`) fica como histórico. A partir d
 | Estilo | CSS puro com tokens em variáveis (`src/styles/tokens.css`), um arquivo de CSS por componente quando fizer sentido. Sem Tailwind, sem biblioteca de componentes. |
 | Hospedagem | Continua no **GitHub Pages**, mesma URL. O deploy passa a ser por **GitHub Actions**: a cada push na `master`, o Action roda `npm ci && npm run build` e publica a pasta `dist/`. |
 | Caminho base | `base: "/gerenciador-de-capsulas/"` no `vite.config.js` (o site mora numa subpasta do `github.io`). |
-| Dados | **Mesmo modelo e mesmas coleções** do MVP (`users/{uid}` e `users/{uid}/capsulas`). Nova coleção `users/{uid}/historico` para o histórico. |
-| Persistência local | O app continua sem `localStorage` próprio. O **cache offline do Firestore** (IndexedDB, gerido pelo Firebase) passa a ser ativado, para o PWA abrir sem internet. Confirmar com o dev no passo 9 antes de ligar. |
+| Dados | **Mesmo modelo e mesmas coleções** do MVP (`users/{uid}` e `users/{uid}/capsulas`). |
+| Persistência local | O app continua sem `localStorage` próprio. O **cache offline do Firestore** (IndexedDB, gerido pelo Firebase) passa a ser ativado, para o PWA abrir sem internet. Confirmar com o dev no passo 8 antes de ligar. |
 | PWA | `vite-plugin-pwa`: manifest, ícones e service worker gerados no build. |
 | Backup | Exportar baixa um `.json`; importar lê o arquivo, mostra um resumo e só grava depois da confirmação. |
 | Visual | Direção **C · Neo-brutalista**, aprovada no canvas de direções visuais. Tokens abaixo. |
@@ -55,7 +55,7 @@ Referência: canvas "Minhas Cápsulas — direções visuais", artboard C. Os va
 - Busca: campo com borda grossa, placeholder "BUSCAR SABOR…".
 - Cartão: faixa de cabeçalho colorida pela temperatura, com nome em caixa alta e, à direita, os selos ("ACABANDO") e "QUENTE"/"GELADO". Corpo com um passo por linha: rótulo numerado ("1. LEITE"), **7 quadradinhos** (acesos = `--tinta`, apagados = `--superficie`) e o número de barras. Embaixo: `−`, estoque grande, `+` e "FAZER UMA" amarelo à direita. No modo manual, a linha do passo mostra "PARE EM ≈120 ML" no lugar do número de barras.
 - Aviso de desfazer: faixa preta com texto creme, "CAPPUCCINO −1" e botão amarelo "DESFAZER".
-- Navegação inferior: 3 abas de largura igual, separadas por borda: CATÁLOGO, ADICIONAR, HISTÓRICO. A ativa fica preta.
+- Navegação inferior: 2 abas de largura igual, separadas por borda: CATÁLOGO e ADICIONAR. A ativa fica preta.
 
 ## Estrutura de arquivos (alvo)
 ```
@@ -75,9 +75,8 @@ src/
     useLogin.js
     useCapsulas.js            # observa e expõe criar/atualizar/excluir/ajustarEstoque
     usePreferencias.js
-    useHistorico.js
   componentes/                # Cabecalho, Resumo, Filtros, CartaoDoSabor, Editor, ListaPronta, AvisoDesfazer, NavInferior...
-  telas/                      # Catalogo, Adicionar, Historico, Login
+  telas/                      # Catalogo, Adicionar, Login
   utils/
     capsulas.js               # estoque, filtro, busca e ordem da lista
     backup.js                 # montar e validar o JSON de backup
@@ -92,23 +91,6 @@ Os arquivos antigos (`js/`, `css/`, `legado/`) saem no passo 3d, depois que a ve
 
 ## Dados novos
 
-### Histórico: `users/{uid}/historico/{id}`
-```json
-{ "capsulaId": "abc123", "nome": "Cappuccino", "variacao": -1, "origem": "fazer", "em": "<serverTimestamp>" }
-```
-- `origem`: `"fazer"` (botão Fazer uma), `"ajuste"` (− e +), `"caixa"` (adicionar da lista) ou `"desfazer"`.
-- Gravado junto com a mudança de estoque, num `writeBatch`, para as duas coisas acontecerem juntas ou nenhuma.
-- O nome é copiado para a ficha do histórico: se o sabor for excluído depois, o histórico continua legível.
-
-### Regras: acrescentar
-```
-match /historico/{id} {
-  allow read, create: if request.auth != null && request.auth.uid == uid;
-  allow update, delete: if false;
-}
-```
-(dentro de `match /users/{uid}`). O histórico só recebe fichas novas; ninguém edita o passado. O dev publica as regras no console, como no MVP.
-
 ### Formato do backup
 ```json
 {
@@ -119,7 +101,7 @@ match /historico/{id} {
   "capsulas": [ { "nome": "Cappuccino", "categoria": "leite", "temp": "quente", "passos": [...], "estoque": 6, "nota": "" } ]
 }
 ```
-Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao importar: sabor com o mesmo nome (sem diferenciar maiúsculas) é **substituído**; nome novo é **criado**; o resto do catálogo não é mexido. Antes de gravar, a tela mostra "X novos, Y substituídos" e pede confirmação.
+Sem ids do Firestore (backup do catálogo). Ao importar: sabor com o mesmo nome (sem diferenciar maiúsculas) é **substituído**; nome novo é **criado**; o resto do catálogo não é mexido. Antes de gravar, a tela mostra "X novos, Y substituídos" e pede confirmação.
 
 ## Passos
 1. ✅ **Atualizar as regras do projeto** (só documentação, nada de código):
@@ -146,9 +128,9 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
    ✅ **3d. Lista pronta e limpeza:** diálogo "Adicionar da lista" (inclusive o botão do catálogo vazio). Depois disso, apagar `js/`, `css/` e `legado/`.
    - Conferir a lista de testes do passo 6 do MVP, agora no `npm run dev`.
 
-4. ✅ **Deploy por GitHub Actions** (só o arquivo; a publicação ficou para o passo 11, por decisão do dev):
+4. ✅ **Deploy por GitHub Actions** (só o arquivo; a publicação ficou para o passo 10, por decisão do dev):
    - Criar `.github/workflows/deploy.yml` com o fluxo oficial (`actions/checkout`, `actions/setup-node` com Node 24 (exigido pelo Firebase 13) e cache de npm, `npm ci`, `npm run build`, `actions/upload-pages-artifact` com `dist/`, `actions/deploy-pages`), disparado por push na `master`.
-   - A troca da fonte do Pages, o merge na `master` e a conferência no ar estão no passo 11.
+   - A troca da fonte do Pages, o merge na `master` e a conferência no ar estão no passo 10.
 
 5. ✅ **Visual neo-brutalista** (seção "Visual" acima). O selo da máquina virou dois radios ("MÁQUINA: [AUTO] [MANUAL]"), a pedido do dev. Animações simples de 160 ms (janelas e cartões surgem, cores trocam em fade; na barra das abas a cor troca na hora, porque o fade piscava), desligadas para quem pede ao sistema para reduzir movimento.
    - `tokens.css` com as cores dos dois temas, fontes e a sombra; `base.css` com o reset e os estilos de botão, campo e foco visível.
@@ -159,7 +141,7 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
 6. **Navegação, lista de sabores e desfazer** (dividido em 6a, 6b e 6c, a pedido do dev):
 
    ✅ **6a. Navegação inferior.** As cápsulas passaram a ser observadas uma vez só, no `App.jsx`, e descem para as abas; o catálogo vazio leva à aba Adicionar.
-   - `NavInferior` com as abas Catálogo, Adicionar e Histórico (por enquanto, Histórico mostra "em breve"). "Adicionar" reúne "Nova cápsula" e "Adicionar da lista", que saem da barra de ferramentas.
+   - `NavInferior` com as abas Catálogo e Adicionar. "Adicionar" reúne "Nova cápsula" e "Adicionar da lista", que saem da barra de ferramentas.
    - Trocar de aba não muda a URL (sem roteador): a aba fica num `useState`, e o botão voltar do celular sai do app. Decisão do dev: sem `#catalogo` no endereço.
 
    ✅ **6b. Lista com os sabores do usuário.** Sabores novos na `LISTA_PRONTA` (pesquisa de dez/2026, barras estimadas): Starbucks Espresso Roast, Caffè Matinal, Café Caseiro, Cappuccino Moça Doce de Leite, Mochaccino Canela e Nesquik.
@@ -167,44 +149,36 @@ Sem ids do Firestore e sem histórico (backup do catálogo, não do consumo). Ao
    - Busca por nome na lista e, no fim dela, o botão "Não achou? Criar sabor", que abre o formulário de nova cápsula com o nome buscado já preenchido.
    - Completar a `LISTA_PRONTA` com os sabores vendidos hoje no Brasil (pesquisar os nomes; as barras continuam sendo sugestões, para conferir na tampa).
 
-   **6c. Desfazer** (entregue, aguardando conferência):
+   ✅ **6c. Desfazer:**
    - `AvisoDesfazer`: depois de "Fazer uma", `−` ou `+`, mostra "NOME −1" por 5 segundos com "DESFAZER", que grava a variação contrária. Um aviso novo substitui o anterior.
 
-7. **Histórico de consumo:**
-   - Publicar a regra nova de `historico` no console (o dev faz; o Claude orienta com a analogia do porteiro).
-   - Gravar uma ficha de histórico junto com cada mudança de estoque (`writeBatch`), inclusive o desfazer e a lista pronta.
-   - Tela Histórico: total de bebidas feitas nos últimos 7 e 30 dias, ranking dos sabores mais feitos no mês e a lista dos últimos registros (nome, quando, variação). Busca só os últimos 30 dias.
-   - Explicar o histórico em `docs/firebase.md` (uma gaveta nova no armário).
-
-8. **Backup em JSON:**
+7. **Backup em JSON:** **Este é o próximo passo.**
    - Na aba Adicionar (ou num menu da conta), "Exportar backup" baixa `minhas-capsulas-AAAA-MM-DD.json`.
    - "Importar backup" abre o seletor de arquivo, valida o JSON (`app`, `versao`, campos de cada sabor, `barras` de 1 a 7, `estoque` ≥ 0) e mostra o resumo "X novos, Y substituídos". Grava em lote só depois de "Confirmar".
    - Arquivo inválido mostra uma mensagem clara e não grava nada.
 
-9. **PWA:**
+8. **PWA:**
    - `vite-plugin-pwa` com manifest em português (`name: "Minhas Cápsulas"`, `short_name: "Cápsulas"`, `theme_color` e `background_color` do tema, `display: "standalone"`, `start_url` e `scope` com o caminho base).
    - Ícones 192 e 512 px e uma versão maskable, no estilo do visual (caixa amarela com borda preta e a letra "C" ou uma cápsula simples).
    - Perguntar ao dev se liga o cache offline do Firestore (`persistentLocalCache`). Com ele, o catálogo abre sem internet e os cliques são gravados quando a conexão voltar.
    - Testar o login dentro do app instalado (Android e iOS). O popup do Google pode falhar no iOS instalado. Se falhar, registrar no plano e decidir com o dev (por exemplo, mostrar a dica "entre pelo navegador antes de instalar").
    - Conferir: Lighthouse mostra o app como instalável; instalar no celular e abrir sem internet.
 
-10. **Documentação:**
+9. **Documentação:**
     - `README.md`: o que mudou, link do site, `npm install` e `npm run dev`, como o deploy acontece.
     - `docs/como-o-app-funciona.md`: reescrever o mapa de arquivos e o "caminho de um clique" para React (componente → hook → `firebase.js` → armário → observação → React redesenha).
-    - `docs/firebase.md`: histórico, cache offline (se ligado) e a URL nova do localhost na restrição da chave.
+    - `docs/firebase.md`: cache offline (se ligado) e a URL nova do localhost na restrição da chave.
     - Mesmo critério de escrita do MVP: frases curtas, analogias, código curto → o que faz → analogia.
 
-11. **Publicar e testar** no site publicado e no app instalado:
+10. **Publicar e testar** no site publicado e no app instalado:
     - Publicar, nesta ordem: o dev muda, em Settings → Pages, a fonte de "Deploy from a branch" para **"GitHub Actions"** (o site atual continua no ar); depois leva a `refactoring/v2` para a `master` e faz o push. Se a v2 chegar à `master` antes da troca, o Pages publica o código sem build e o site sai do ar.
     - Conferir: o Action fica verde, o site abre na mesma URL e o login funciona no endereço publicado.
-    - O teste do app instalado no celular, do passo 9, também acontece aqui, porque depende do site publicado.
+    - O teste do app instalado no celular, do passo 8, também acontece aqui, porque depende do site publicado.
     - tudo da lista do MVP (login/logout, adicionar pela lista, editar/excluir, Fazer uma e −/+, sincronização entre duas abas, filtros e busca, modo da máquina, tema escuro, 375 px);
     - desfazer (inclusive dois cliques seguidos);
-    - histórico registrando cada caso (fazer, ajuste, caixa, desfazer) e a regra recusando edição de ficha antiga;
     - exportar, apagar um sabor, importar e ver o sabor voltar; importar arquivo inválido;
     - instalar como app, abrir offline, voltar online e ver as mudanças sincronizarem.
 
 ## Roadmap
 - Lembrete de "acabando" (notificação) quando o estoque de um sabor chegar ao limite.
-- Escolher a ordem dos cartões (mais feitos primeiro).
 - Fotos das cápsulas no cartão.

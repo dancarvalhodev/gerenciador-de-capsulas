@@ -3,7 +3,7 @@
 ## Projeto
 "Minhas Cápsulas": catálogo pessoal de cápsulas Dolce Gusto (como preparar cada uma + estoque). Site no **GitHub Pages**, dados no **Firebase Firestore** com login Google, sincronizando entre aparelhos. Interface e código em **português (pt-BR)**.
 
-O MVP (HTML, CSS e JS puros) está no ar. A **v2** em andamento migra o app para **Vite + React**, com visual neo-brutalista, PWA, backup em JSON, desfazer e histórico de consumo.
+O MVP (HTML, CSS e JS puros) está no ar. A **v2** em andamento migra o app para **Vite + React**, com visual neo-brutalista, PWA, backup em JSON e desfazer.
 
 Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react-pwa-brutalista.md). Leia antes de implementar e mantenha-o atualizado quando uma decisão mudar. O plano do MVP ([`mvp-github-pages-firebase.md`](.claude/plans/mvp-github-pages-firebase.md)) está concluído e fica como histórico.
 
@@ -15,7 +15,7 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **Código legível para quem não conhece Firebase.** Nomes em português que dizem a ação (`entrarComGoogle`, `observarPreferencias`, `quantidadeEmEstoque`), sem abreviações de uma letra fora de callbacks curtos. Comentários curtos, de uma linha: o *porquê* e as chamadas ao Firebase, usando a analogia casa / porteiro / armário / gaveta / ficha. Explicações longas ficam em `docs/` (`docs/firebase.md` tem a tabela da analogia; `docs/como-o-app-funciona.md`, o caminho de um clique). Ao mudar um comportamento documentado, atualize o documento junto.
 - **O Claude NUNCA faz commit (nem push) por conta própria.** Quando pedido, apenas gera a mensagem; quem commita é o usuário. Formato: gitmoji + resumo em português, corpo com tópicos e, no fim, `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - **Arquivos `.md` do projeto podem ser editados sem pedir confirmação**, incluindo os da pasta `.claude/` do projeto (planos, skills).
-- **A v2 é feita na branch `refactoring/v2`.** Ela só vai para a `master` no passo 11 do plano, depois que o dev trocar a fonte do Pages para "GitHub Actions". Até lá o Pages publica a raiz da `master` sem build, e o código do Vite deixaria o site fora do ar.
+- **A v2 é feita na branch `refactoring/v2`.** Ela só vai para a `master` no passo 10 do plano, depois que o dev trocar a fonte do Pages para "GitHub Actions". Até lá o Pages publica a raiz da `master` sem build, e o código do Vite deixaria o site fora do ar.
 
 ## Estado atual
 - **MVP entregue** e testado (Firefox, site publicado): https://dancarvalhodev.github.io/gerenciador-de-capsulas/. Cada push na `master` atualiza o site (hoje, "Deploy from a branch", pasta raiz).
@@ -27,9 +27,9 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 - **v2, passo 3c** (editor: nova cápsula, editar e excluir): concluído. Só `temp` e `passos` usam `useState`; os outros campos usam `defaultValue` e são lidos com `FormData` ao salvar.
 - **v2, passo 3d** (lista pronta e remoção do app antigo): concluído. O app antigo continua no histórico do git.
 - **v2, passo 5** (visual neo-brutalista): concluído. `src/styles/tokens.css` (cores, fontes, sombras, `--duracao` das animações), `src/styles/base.css` (peças usadas em vários lugares: botões, campos, selos, contador, janelas, animação `surgir`) e um `.css` ao lado de cada componente com visual próprio, importado no próprio `.jsx`. Na barra das abas, a cor troca sem fade: com fade, fundo e texto passavam pelo mesmo cinza e a barra piscava. As animações somem com `prefers-reduced-motion` (no Windows, "Efeitos de animação" desligado): se "não animar", confira isso antes de mexer no código.
-- **v2, passo 6a** (navegação inferior): concluído. As cápsulas são observadas uma vez, no `App.jsx`, e descem para as abas (Catálogo, Adicionar, Histórico "em breve"). A aba fica num `useState`, sem mudar a URL.
+- **v2, passo 6a** (navegação inferior): concluído. As cápsulas são observadas uma vez, no `App.jsx`, e descem para as abas (Catálogo e Adicionar). A aba fica num `useState`, sem mudar a URL.
 - **v2, passo 6b** (lista com os sabores do usuário): concluído. "Adicionar da lista" mostra a `LISTA_PRONTA` mais os sabores criados pelo usuário (`montarListaDeSabores`), com busca e "Criar sabor", que abre o editor por cima da lista com o nome buscado. As quantidades ficam guardadas pelo nome do sabor.
-- **v2, passo 4** (deploy por GitHub Actions): arquivo pronto, publicação adiada pelo dev para o passo 11. `.github/workflows/deploy.yml` usa checkout v7, setup-node v7 (Node 24), upload-pages-artifact v5 e deploy-pages v5. O site no ar continua sendo o MVP até lá.
+- **v2, passo 6c** (desfazer): concluído. `AvisoDesfazer` mostra "NOME −1" por 5 segundos; desfazer grava a variação contrária com `somarNoArmario`. A última mudança fica num `useState` do `Catalogo`.- **v2, passo 4** (deploy por GitHub Actions): arquivo pronto, publicação adiada pelo dev para o passo 10. `.github/workflows/deploy.yml` usa checkout v7, setup-node v7 (Node 24), upload-pages-artifact v5 e deploy-pages v5. O site no ar continua sendo o MVP até lá.
 - No WSL, o `npm run dev` às vezes perde o aviso de arquivo alterado e continua servindo a versão velha. Se a tela não refletir o código, reinicie o servidor.
 - O Firebase subiu da 12.4.0 (MVP) para a 13.5.1 para zerar o `npm audit` (falhas no `@grpc/grpc-js`). Ele declara Node 24.12 ou mais novo: com o Node 22 o `npm install` mostra avisos `EBADENGINE`, mas o build funciona.
 - Repositório: https://github.com/dancarvalhodev/gerenciador-de-capsulas, branch principal `master`.
@@ -37,14 +37,14 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
 ## Arquitetura (alvo da v2)
 - `src/main.jsx` monta o React; `src/App.jsx` decide entre login e app logado e cuida das abas.
 - `src/firebase/`: `config.js` e `firebase.js` (login, preferências, `acessarCapsulasDoUsuario`).
-- `src/hooks/`: `useLogin`, `useCapsulas`, `usePreferencias`, `useHistorico`. Os dados observados chegam pelos hooks; ações simples (entrar, sair) podem chamar `firebase.js` direto do componente.
+- `src/hooks/`: `useLogin`, `useCapsulas`, `usePreferencias`. Os dados observados chegam pelos hooks; ações simples (entrar, sair) podem chamar `firebase.js` direto do componente.
 - **React simples:** o usuário está aprendendo React e revisa todos os arquivos à mão; entender vale mais do que código bonito ou curto. Um passo por linha, `if` no lugar de ternários aninhados e atalhos, funções com `function` e nome, um comentário no topo dizendo o papel do arquivo e outro curto onde aparece uma ideia nova do React. Escreva os `useEffect` por extenso (ligar o aviso, guardar `pararDeObservar`, devolver a função que desliga), sem a forma curta de uma linha. Cada `useState` fica no componente que o usa, só para o que não dá para calcular; nada de estado repassado por vários arquivos nem limpo à mão (a `key` no `App.jsx` já recomeça a tela ao trocar de conta).
-- `src/telas/` (Catalogo, Adicionar, Historico, Login), `src/componentes/`, `src/utils/` (`capsulas.js`: estoque, filtro e ordem; `backup.js`, no passo 8), `src/styles/` e `src/dados.js`.
+- `src/telas/` (Catalogo, Adicionar, Login), `src/componentes/`, `src/utils/` (`capsulas.js`: estoque, filtro e ordem; `backup.js`, no passo 7), `src/styles/` e `src/dados.js`.
 - `public/icones/` (PWA), `firebase/firestore.rules` e `.github/workflows/deploy.yml`.
 - **`acessarCapsulasDoUsuario(uid)`** isola o armazenamento com 4 ações: `observar(aoMudar, aoFalhar)`, `criar(dados)`, `atualizar(id, campos)`, `excluir(id)`, sobre `users/{uid}/capsulas`.
 - Ajustes de estoque usam `somarNoArmario(n)` (`increment()` do Firestore) para não perder atualizações concorrentes.
 - O React já escapa os textos do usuário: **não usar `dangerouslySetInnerHTML`**.
-- **Sem `localStorage` próprio.** O modo da máquina fica no campo `maquina` do documento `users/{uid}` (sincroniza; padrão `"auto"`). O filtro não é persistido (abre em "Todas"). O cache offline do Firestore só é ligado no passo 9, com o ok do usuário.
+- **Sem `localStorage` próprio.** O modo da máquina fica no campo `maquina` do documento `users/{uid}` (sincroniza; padrão `"auto"`). O filtro não é persistido (abre em "Todas"). O cache offline do Firestore só é ligado no passo 8, com o ok do usuário.
 - Constantes (`dados.js`): `NOMES_DAS_CATEGORIAS`, `ML_POR_BARRA = 30`, `LIMITE_ACABANDO = 2`, `LISTA_PRONTA` (valores estimados).
 - Tema: tokens CSS em `:root`, modo escuro via `prefers-color-scheme`. Cores, fontes e formas estão na seção "Visual" do plano.
 
@@ -54,8 +54,7 @@ Plano atual: [`.claude/plans/v2-react-pwa-brutalista.md`](.claude/plans/v2-react
   "passos": [{ "rotulo": "Leite", "barras": 4 }, { "rotulo": "Café", "barras": 2 }],
   "estoque": 6, "nota": "" }
 ```
-`id` = id do documento no Firestore. `barras` vai de 1 a 7. O histórico (`users/{uid}/historico`, passo 7) está descrito no plano.
-
+`id` = id do documento no Firestore. `barras` vai de 1 a 7.
 ## Firebase
 - Projeto: `minhas-capsulas`. GitHub do usuário: `dancarvalhodev` (Pages em `dancarvalhodev.github.io`, que deve estar nos domínios autorizados do Auth).
 - O arquivo de configuração (`src/firebase/config.js`) contém chaves públicas do app Web; pode ser commitado. O GitHub acusa a `apiKey` como vazada: é falso positivo (alerta fechado). A chave está restrita por site no Google Cloud (localhost:8000, dancarvalhodev.github.io, minhas-capsulas.firebaseapp.com); ao testar em outra porta ou domínio, é preciso incluí-lo lá (a v2 precisa de `localhost:5173`, no passo 2). A segurança fica em `firebase/firestore.rules` (só o dono do `uid` lê/escreve `users/{uid}` e `users/{uid}/capsulas`).

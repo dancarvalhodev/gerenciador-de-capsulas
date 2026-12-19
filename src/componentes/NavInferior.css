@@ -1,4 +1,4 @@
-/* A barra das abas, presa no pé da tela. Três botões do mesmo tamanho, separados por borda. */
+/* A barra das abas, presa no pé da tela. Botões do mesmo tamanho, separados por borda. */
 .nav-inferior {
   position: fixed;
   left: 0;
@@ -6,7 +6,7 @@
   bottom: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   border-top: var(--borda);
   background: var(--superficie);
   /* No iPhone, deixa espaço para a barrinha de gestos do sistema. */

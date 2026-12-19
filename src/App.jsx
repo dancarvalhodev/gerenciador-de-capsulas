@@ -1,4 +1,4 @@
-// Decide qual tela mostrar: carregando, login ou a área logada com as três abas.
+// Decide qual tela mostrar: carregando, login ou a área logada com as duas abas.
 import { useState } from "react";
 import Cabecalho from "./componentes/Cabecalho.jsx";
 import NavInferior from "./componentes/NavInferior.jsx";
@@ -7,7 +7,6 @@ import { useLogin } from "./hooks/useLogin.js";
 import { usePreferencias } from "./hooks/usePreferencias.js";
 import Adicionar from "./telas/Adicionar.jsx";
 import Catalogo from "./telas/Catalogo.jsx";
-import Historico from "./telas/Historico.jsx";
 import Login from "./telas/Login.jsx";
 
 export default function App() {
@@ -45,13 +44,13 @@ function AreaLogada({ usuario }) {
   const maquina = usePreferencias(usuario.uid);
   // As cápsulas ficam aqui, e não em cada tela: trocar de aba não volta a "Carregando…".
   const { capsulas, falhou } = useCapsulas(usuario.uid);
-  const [aba, setAba] = useState("catalogo"); // "catalogo", "adicionar" ou "historico"
+  const [aba, setAba] = useState("catalogo"); // "catalogo" ou "adicionar"
 
   function irParaAdicionar() {
     setAba("adicionar");
   }
 
-  // Só uma das três telas é desenhada por vez.
+  // Só uma das duas telas é desenhada por vez.
   let tela = null;
   if (aba === "catalogo") {
     tela = (
@@ -66,9 +65,6 @@ function AreaLogada({ usuario }) {
   }
   if (aba === "adicionar") {
     tela = <Adicionar capsulas={capsulas} idDoUsuario={usuario.uid} />;
-  }
-  if (aba === "historico") {
-    tela = <Historico />;
   }
 
   // <> </> agrupa os componentes sem criar uma <div> a mais na página.
