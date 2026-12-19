@@ -139,6 +139,12 @@ input[type="search"] {
   color: var(--tinta-suave);
   opacity: 1;
 }
+/* Busca do catálogo e da lista pronta: "BUSCAR SABOR…" no estilo dos rótulos. */
+.search::placeholder {
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  text-transform: uppercase;
+}
 
 /* ---------- caixas de aviso: dica da máquina, login, carregando, catálogo vazio ---------- */
 .tip {

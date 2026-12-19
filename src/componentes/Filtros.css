@@ -30,11 +30,6 @@
   flex: 1 1 200px;
   min-width: 0;
 }
-.toolbar .search::placeholder {
-  font-family: var(--fonte-rotulo);
-  font-weight: 700;
-  text-transform: uppercase;
-}
 
 /* No celular: os filtros viram uma linha só, que rola para o lado com o dedo.
    A busca fica embaixo, ocupando a largura toda. */

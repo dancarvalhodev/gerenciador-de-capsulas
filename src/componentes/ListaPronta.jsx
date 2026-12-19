@@ -1,23 +1,16 @@
 // A janela "Adicionar da lista": marca quantas bebidas de cada sabor chegaram na caixa.
-// Quem usa: Catalogo.jsx, que só desenha esta janela enquanto ela está aberta.
+// Quem usa: Adicionar.jsx, que só desenha esta janela enquanto ela está aberta.
 import { useEffect, useRef, useState } from "react";
-import { LISTA_PRONTA } from "../dados.js";
 import { acessarCapsulasDoUsuario, somarNoArmario } from "../firebase/firebase.js";
+import { acharPeloNome, combinaComFiltroEBusca, montarListaDeSabores } from "../utils/capsulas.js";
+import EditorDeCapsula from "./EditorDeCapsula.jsx";
 import "./ListaPronta.css";
 
-// Procura no catálogo um sabor com o mesmo nome, sem ligar para maiúsculas.
-function acharNoCatalogo(capsulas, nome) {
-  for (const capsula of capsulas) {
-    if (String(capsula.nome).toLowerCase() === nome.toLowerCase()) {
-      return capsula;
-    }
-  }
-  return null;
-}
-
 export default function ListaPronta({ capsulas, idDoUsuario, fechar }) {
-  // Uma quantidade para cada sabor da LISTA_PRONTA, na mesma ordem. Todas começam em 0.
-  const [quantidades, setQuantidades] = useState(LISTA_PRONTA.map(() => 0));
+  // Quantas bebidas de cada sabor, pelo nome: { "Cappuccino": 2 }. Sabor sem marcação não aparece.
+  const [quantidades, setQuantidades] = useState({});
+  const [busca, setBusca] = useState("");
+  const [criandoSabor, setCriandoSabor] = useState(false);
   const [adicionando, setAdicionando] = useState(false);
 
   // Abre a janela assim que ela aparece, como no EditorDeCapsula.
@@ -28,13 +21,21 @@ export default function ListaPronta({ capsulas, idDoUsuario, fechar }) {
     }
   }, []);
 
-  // Mesma ideia do mudarPasso do editor: um array novo, trocando só uma posição.
-  function somarNaQuantidade(indiceDoSabor, variacao) {
-    const novasQuantidades = quantidades.map((quantidade, indice) => {
-      if (indice === indiceDoSabor) return quantidade + variacao;
-      return quantidade;
-    });
-    setQuantidades(novasQuantidades);
+  // Refeita a cada desenho: um sabor criado aqui mesmo já aparece no fim da lista.
+  const sabores = montarListaDeSabores(capsulas);
+  // A busca só escolhe o que desenhar; as quantidades ficam guardadas mesmo para quem sumiu.
+  const saboresVisiveis = sabores.filter((modelo) =>
+    combinaComFiltroEBusca(modelo, "todas", busca),
+  );
+
+  function quantidadeDe(nome) {
+    if (quantidades[nome] === undefined) return 0;
+    return quantidades[nome];
+  }
+
+  // Um objeto novo, copiando o antigo; `[nome]: ...` troca só o sabor com esse nome.
+  function somarNaQuantidade(nome, variacao) {
+    setQuantidades({ ...quantidades, [nome]: quantidadeDe(nome) + variacao });
   }
 
   // Sabor que já está no catálogo só ganha estoque; os outros viram fichas novas.
@@ -42,12 +43,11 @@ export default function ListaPronta({ capsulas, idDoUsuario, fechar }) {
     setAdicionando(true);
     try {
       const fichas = acessarCapsulasDoUsuario(idDoUsuario);
-      for (let indice = 0; indice < LISTA_PRONTA.length; indice++) {
-        const quantidade = quantidades[indice];
+      for (const modelo of sabores) {
+        const quantidade = quantidadeDe(modelo.nome);
         if (quantidade === 0) continue;
 
-        const modelo = LISTA_PRONTA[indice];
-        const saborExistente = acharNoCatalogo(capsulas, modelo.nome);
+        const saborExistente = acharPeloNome(capsulas, modelo.nome);
         if (saborExistente) {
           await fichas.atualizar(saborExistente.id, { estoque: somarNoArmario(quantidade) });
         } else {
@@ -71,7 +71,7 @@ export default function ListaPronta({ capsulas, idDoUsuario, fechar }) {
 
   // Quantos sabores têm pelo menos 1 bebida marcada.
   let saboresEscolhidos = 0;
-  for (const quantidade of quantidades) {
+  for (const quantidade of Object.values(quantidades)) {
     if (quantidade > 0) saboresEscolhidos++;
   }
 
@@ -82,44 +82,69 @@ export default function ListaPronta({ capsulas, idDoUsuario, fechar }) {
   let textoDoBotao = "Adicionar ao catálogo";
   if (adicionando) textoDoBotao = "Adicionando…";
 
+  // O editor fica fora do <dialog> da lista: assim fechar o editor não fecha a lista junto.
   return (
-    <dialog ref={dialogo} onClose={fechar}>
-      <div className="dlg">
-        <div className="dlg-head">
-          <h3>Adicionar da lista</h3>
-          <button type="button" className="btn" onClick={fechar}>
-            Fechar
-          </button>
+    <>
+      <dialog ref={dialogo} onClose={fechar}>
+        <div className="dlg">
+          <div className="dlg-head">
+            <h3>Adicionar da lista</h3>
+            <button type="button" className="btn" onClick={fechar}>
+              Fechar
+            </button>
+          </div>
+          <p className="fine">
+            Marque quantas bebidas de cada sabor chegaram na caixa. Uma bebida de 2 cápsulas conta
+            como 1.
+          </p>
+          <input
+            className="search"
+            type="search"
+            placeholder="Buscar sabor…"
+            aria-label="Buscar sabor na lista"
+            value={busca}
+            onChange={(evento) => setBusca(evento.target.value)}
+          />
+          <div className="picklist">
+            {saboresVisiveis.map((modelo) => (
+              <LinhaDoSabor
+                key={modelo.nome}
+                modelo={modelo}
+                quantidade={quantidadeDe(modelo.nome)}
+                jaEstaNoCatalogo={acharPeloNome(capsulas, modelo.nome) !== null}
+                tirarUma={() => somarNaQuantidade(modelo.nome, -1)}
+                somarUma={() => somarNaQuantidade(modelo.nome, 1)}
+              />
+            ))}
+            <div className="criar-sabor">
+              <span className="fine">Não achou?</span>
+              <button type="button" className="btn" onClick={() => setCriandoSabor(true)}>
+                Criar sabor
+              </button>
+            </div>
+          </div>
+          <div className="dlg-foot">
+            <span className="fine">{contagem}</span>
+            <button
+              type="button"
+              className="btn primary"
+              disabled={saboresEscolhidos === 0 || adicionando}
+              onClick={adicionar}
+            >
+              {textoDoBotao}
+            </button>
+          </div>
         </div>
-        <p className="fine">
-          Marque quantas bebidas de cada sabor chegaram na caixa. Uma bebida de 2 cápsulas conta
-          como 1.
-        </p>
-        <div className="picklist">
-          {LISTA_PRONTA.map((modelo, indice) => (
-            <LinhaDoSabor
-              key={modelo.nome}
-              modelo={modelo}
-              quantidade={quantidades[indice]}
-              jaEstaNoCatalogo={acharNoCatalogo(capsulas, modelo.nome) !== null}
-              tirarUma={() => somarNaQuantidade(indice, -1)}
-              somarUma={() => somarNaQuantidade(indice, 1)}
-            />
-          ))}
-        </div>
-        <div className="dlg-foot">
-          <span className="fine">{contagem}</span>
-          <button
-            type="button"
-            className="btn primary"
-            disabled={saboresEscolhidos === 0 || adicionando}
-            onClick={adicionar}
-          >
-            {textoDoBotao}
-          </button>
-        </div>
-      </div>
-    </dialog>
+      </dialog>
+      {criandoSabor && (
+        <EditorDeCapsula
+          capsula={null}
+          nomeSugerido={busca.trim()}
+          idDoUsuario={idDoUsuario}
+          fechar={() => setCriandoSabor(false)}
+        />
+      )}
+    </>
   );
 }
 

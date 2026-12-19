@@ -1,5 +1,5 @@
 // Contas e comparações sobre as cápsulas. JavaScript puro: não usa React nem Firebase.
-import { LIMITE_ACABANDO } from "../dados.js";
+import { LIMITE_ACABANDO, LISTA_PRONTA } from "../dados.js";
 
 // Estoque como número; campo vazio ou inválido conta como 0.
 export function quantidadeEmEstoque(capsula) {
@@ -30,4 +30,25 @@ export function compararEsgotadosNoFim(a, b) {
   if (aEsgotou && !bEsgotou) return 1;
   if (!aEsgotou && bEsgotou) return -1;
   return String(a.nome).localeCompare(String(b.nome), "pt-BR"); // empate: ordem alfabética
+}
+
+// Procura um sabor pelo nome, sem ligar para maiúsculas. Devolve o sabor ou null.
+export function acharPeloNome(capsulas, nome) {
+  for (const capsula of capsulas) {
+    if (String(capsula.nome).toLowerCase() === String(nome).toLowerCase()) {
+      return capsula;
+    }
+  }
+  return null;
+}
+
+// A LISTA_PRONTA mais os sabores que o usuário criou (os que ainda não estão nela).
+export function montarListaDeSabores(capsulas) {
+  const lista = [...LISTA_PRONTA]; // uma cópia, para não mexer na LISTA_PRONTA
+  for (const capsula of capsulas) {
+    if (acharPeloNome(lista, capsula.nome) === null) {
+      lista.push(capsula);
+    }
+  }
+  return lista;
 }

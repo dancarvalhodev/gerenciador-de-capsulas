@@ -1,5 +1,5 @@
 // A janela de criar ou editar um sabor. Sem `capsula`, cria um novo; com `capsula`, edita.
-// Quem usa: Catalogo.jsx, que só desenha esta janela enquanto ela está aberta.
+// Quem usa: Catalogo.jsx, Adicionar.jsx e ListaPronta.jsx, só enquanto a janela está aberta.
 import { useEffect, useRef, useState } from "react";
 import { ML_POR_BARRA } from "../dados.js";
 import { acessarCapsulasDoUsuario } from "../firebase/firebase.js";
@@ -15,9 +15,11 @@ const SABOR_VAZIO = {
   nota: "",
 };
 
-export default function EditorDeCapsula({ capsula, idDoUsuario, fechar }) {
+// `nomeSugerido` (opcional): o nome com que um sabor novo abre, vindo da busca da lista pronta.
+export default function EditorDeCapsula({ capsula, nomeSugerido, idDoUsuario, fechar }) {
   let inicial = SABOR_VAZIO;
   if (capsula) inicial = capsula;
+  if (!capsula && nomeSugerido) inicial = { ...SABOR_VAZIO, nome: nomeSugerido };
 
   // Só o que muda o desenho da janela precisa de useState. Os outros campos (nome, tipo,
   // estoque, observação) o navegador guarda sozinho, e o `salvar` lê todos de uma vez.

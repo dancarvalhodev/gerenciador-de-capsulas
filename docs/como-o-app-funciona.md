@@ -76,7 +76,7 @@ Chega a lista nova, e `desenharTela()` remonta os cartões com o estoque atualiz
 
 | Tarefa | Onde |
 | --- | --- |
-| Adicionar um sabor à lista pronta | `js/dados.js`, em `LISTA_PRONTA`: copie uma linha parecida e troque os valores. |
+| Adicionar um sabor à lista pronta | `src/dados.js`, em `LISTA_PRONTA`: copie uma linha parecida e troque os valores. Sabores que o usuário cria pelo app já entram na lista sozinhos (`montarListaDeSabores`, em `src/utils/capsulas.js`). |
 | Mudar quando aparece "Acabando" | `js/dados.js`, `LIMITE_ACABANDO` (hoje 2). |
 | Mudar os ml por barra | `js/dados.js`, `ML_POR_BARRA` (hoje 30). |
 | Mudar os nomes das categorias | `js/dados.js`, `NOMES_DAS_CATEGORIAS`. |
