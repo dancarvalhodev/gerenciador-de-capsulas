@@ -15,7 +15,7 @@ Pense no Firebase como uma **casa** na internet onde os dados moram.
 | Firestore (banco de dados) | O **armário** | `armario` em `js/firebase.js` |
 | Documento `users/{id}` | A **gaveta** de uma pessoa | `observarPreferencias`, `salvarPreferencias` |
 | Coleção `users/{id}/capsulas` | A **pasta de fichas** dentro da gaveta | `acessarCapsulasDoUsuario` |
-| Documento de uma cápsula | Uma **ficha**, uma por sabor | `criar`, `atualizar`, `excluir` |
+| Documento de uma cápsula | Uma **ficha**, uma por sabor | `criar`, `atualizar`, `excluir`, `trocarTodas` |
 
 `{id}` é o número que o Google dá para cada conta. Cada pessoa tem a sua gaveta.
 
@@ -132,8 +132,9 @@ capsulas.observar(aoMudar, aoFalhar)  // entrega a lista agora e a cada mudança
 capsulas.criar(dados)                 // ficha nova
 capsulas.atualizar(id, campos)        // muda só os campos enviados
 capsulas.excluir(id)                  // joga a ficha fora
+capsulas.trocarTodas(ids, novas)      // apaga as fichas atuais e guarda as novas (importar backup)
 ```
-Devolve as quatro ações que o app faz com a pasta de fichas da pessoa.
+Devolve as cinco ações que o app faz com a pasta de fichas da pessoa. `trocarTodas` usa o `writeBatch` do Firebase: é como esvaziar a pasta e pôr a pilha nova numa viagem só. Ou o armário faz tudo, ou não faz nada, então um backup nunca fica importado pela metade.
 
 **Estoque**
 ```js

@@ -16,7 +16,7 @@ O plano do MVP (`mvp-github-pages-firebase.md`) fica como histórico. A partir d
 | Dados | **Mesmo modelo e mesmas coleções** do MVP (`users/{uid}` e `users/{uid}/capsulas`). |
 | Persistência local | O app continua sem `localStorage` próprio. O **cache offline do Firestore** (IndexedDB, gerido pelo Firebase) passa a ser ativado, para o PWA abrir sem internet. Confirmar com o dev no passo 8 antes de ligar. |
 | PWA | `vite-plugin-pwa`: manifest, ícones e service worker gerados no build. |
-| Backup | Exportar baixa um `.json`; importar lê o arquivo, mostra um resumo e só grava depois da confirmação. |
+| Backup | Exportar baixa um `.json`; importar avisa que o catálogo atual será apagado e, confirmado, troca tudo pelo do arquivo. |
 | Visual | Direção **C · Neo-brutalista**, aprovada no canvas de direções visuais. Tokens abaixo. |
 
 ## Visual: direção C (neo-brutalista)
@@ -95,13 +95,13 @@ Os arquivos antigos (`js/`, `css/`, `legado/`) saem no passo 3d, depois que a ve
 ```json
 {
   "app": "minhas-capsulas",
-  "versao": 1,
+  "versao": 2,
   "exportadoEm": "2026-12-17T10:00:00.000Z",
   "maquina": "auto",
   "capsulas": [ { "nome": "Cappuccino", "categoria": "leite", "temp": "quente", "passos": [...], "estoque": 6, "nota": "" } ]
 }
 ```
-Sem ids do Firestore (backup do catálogo). Ao importar: sabor com o mesmo nome (sem diferenciar maiúsculas) é **substituído**; nome novo é **criado**; o resto do catálogo não é mexido. Antes de gravar, a tela mostra "X novos, Y substituídos" e pede confirmação.
+Sem ids do Firestore (backup do catálogo). `versao` é a versão do app (2). Importar **apaga todo o catálogo atual** e grava o do arquivo, numa operação só (`writeBatch`). Antes, um `confirm()` avisa que tudo será apagado, decisão do dev para simplificar.
 
 ## Passos
 1. ✅ **Atualizar as regras do projeto** (só documentação, nada de código):
@@ -152,9 +152,9 @@ Sem ids do Firestore (backup do catálogo). Ao importar: sabor com o mesmo nome 
    ✅ **6c. Desfazer:**
    - `AvisoDesfazer`: depois de "Fazer uma", `−` ou `+`, mostra "NOME −1" por 5 segundos com "DESFAZER", que grava a variação contrária. Um aviso novo substitui o anterior.
 
-7. **Backup em JSON:** **Este é o próximo passo.**
+7. **Backup em JSON** (entregue, aguardando conferência). A confirmação usa o `confirm()` do navegador, sem janela própria. Importar também restaura o modo da máquina.
    - Na aba Adicionar (ou num menu da conta), "Exportar backup" baixa `minhas-capsulas-AAAA-MM-DD.json`.
-   - "Importar backup" abre o seletor de arquivo, valida o JSON (`app`, `versao`, campos de cada sabor, `barras` de 1 a 7, `estoque` ≥ 0) e mostra o resumo "X novos, Y substituídos". Grava em lote só depois de "Confirmar".
+   - "Importar backup" abre o seletor de arquivo, valida o JSON (`app`, `versao`, campos de cada sabor, `barras` de 1 a 7, `estoque` ≥ 0) e avisa que o catálogo atual será apagado. Só troca tudo depois da confirmação.
    - Arquivo inválido mostra uma mensagem clara e não grava nada.
 
 8. **PWA:**

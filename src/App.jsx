@@ -64,7 +64,7 @@ function AreaLogada({ usuario }) {
     );
   }
   if (aba === "adicionar") {
-    tela = <Adicionar capsulas={capsulas} idDoUsuario={usuario.uid} />;
+    tela = <Adicionar capsulas={capsulas} maquina={maquina} idDoUsuario={usuario.uid} />;
   }
 
   // <> </> agrupa os componentes sem criar uma <div> a mais na página.

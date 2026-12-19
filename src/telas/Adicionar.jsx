@@ -1,10 +1,11 @@
-// A aba Adicionar: os dois jeitos de pôr sabores no catálogo, pela lista pronta ou do zero.
+// A aba Adicionar: pôr sabores no catálogo (pela lista pronta ou do zero) e o backup.
 import { useState } from "react";
+import Backup from "../componentes/Backup.jsx";
 import EditorDeCapsula from "../componentes/EditorDeCapsula.jsx";
 import ListaPronta from "../componentes/ListaPronta.jsx";
 import "./Adicionar.css";
 
-export default function Adicionar({ capsulas, idDoUsuario }) {
+export default function Adicionar({ capsulas, maquina, idDoUsuario }) {
   // Qual janela está aberta: "nenhuma", "lista" ou "nova".
   const [janela, setJanela] = useState("nenhuma");
 
@@ -45,6 +46,10 @@ export default function Adicionar({ capsulas, idDoUsuario }) {
             Nova cápsula
           </button>
         </section>
+        {/* O backup também compara com o catálogo: só aparece depois que ele carrega. */}
+        {capsulasCarregadas && (
+          <Backup capsulas={capsulas} maquina={maquina} idDoUsuario={idDoUsuario} />
+        )}
       </div>
       {/* Fechadas, as janelas nem existem: cada abertura começa do zero. */}
       {janela === "lista" && capsulasCarregadas && (

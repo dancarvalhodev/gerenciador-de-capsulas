@@ -17,6 +17,7 @@ import {
   deleteDoc,
   setDoc,
   increment,
+  writeBatch,
 } from "firebase/firestore";
 import { firebaseConfig } from "./config.js";
 
@@ -70,7 +71,7 @@ export function somarNoArmario(quantidade) {
   return increment(quantidade);
 }
 
-// Devolve as quatro ações sobre as fichas da pessoa: observar, criar, atualizar e excluir.
+// Devolve as ações sobre as fichas da pessoa: observar, criar, atualizar, excluir e trocarTodas.
 export function acessarCapsulasDoUsuario(idDoUsuario) {
   const pastaDeCapsulas = collection(armario, "users", idDoUsuario, "capsulas");
 
@@ -100,5 +101,17 @@ export function acessarCapsulasDoUsuario(idDoUsuario) {
     return deleteDoc(doc(pastaDeCapsulas, id));
   }
 
-  return { observar, criar, atualizar, excluir };
+  // Joga fora as fichas atuais e guarda as novas numa viagem só: ou tudo acontece, ou nada.
+  function trocarTodas(idsAtuais, fichasNovas) {
+    const lote = writeBatch(armario);
+    for (const id of idsAtuais) {
+      lote.delete(doc(pastaDeCapsulas, id));
+    }
+    for (const dados of fichasNovas) {
+      lote.set(doc(pastaDeCapsulas), dados); // doc() sem id: o armário inventa um id novo
+    }
+    return lote.commit();
+  }
+
+  return { observar, criar, atualizar, excluir, trocarTodas };
 }

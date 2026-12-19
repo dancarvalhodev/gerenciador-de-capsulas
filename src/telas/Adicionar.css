@@ -17,3 +17,10 @@
 .opcao-de-adicionar p {
   margin: 0;
 }
+/* "Importar backup" é um <label>, não um <button>: centraliza o texto como num botão. */
+.botao-de-arquivo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
