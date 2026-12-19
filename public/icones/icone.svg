@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Ícone do app: caixa amarela com borda e sombra duras e um "C" quadrado, no fundo creme.
+       Tudo cabe no círculo central de 80%, então o mesmo desenho serve de ícone "maskable". -->
+  <rect width="512" height="512" fill="#fff6dc" />
+  <rect x="140" y="140" width="256" height="256" fill="#111111" />
+  <rect x="116" y="116" width="256" height="256" fill="#ffd23f" stroke="#111111" stroke-width="20" />
+  <polyline points="312,176 176,176 176,312 312,312" fill="none" stroke="#111111" stroke-width="44" stroke-linecap="square" />
+</svg>

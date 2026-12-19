@@ -1,0 +1,37 @@
+/* O topo da página: título em duas linhas, e-mail e "Sair". */
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+header.top h1 {
+  font-size: 34px;
+  line-height: 0.95;
+}
+.sub {
+  color: var(--tinta-suave);
+  margin: 8px 0 0;
+  max-width: 62ch;
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.user .fine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* No celular, a conta desce para baixo do título: e-mail à esquerda e "Sair" na ponta direita. */
+@media (max-width: 600px) {
+  .user {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

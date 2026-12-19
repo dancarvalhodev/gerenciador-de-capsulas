@@ -8,18 +8,18 @@ Pense no Firebase como uma **casa** na internet onde os dados moram.
 
 | No Firebase | Na analogia | Onde aparece no código |
 | --- | --- | --- |
-| Projeto `minhas-capsulas` | A **casa** | `js/firebase-config.js` |
+| Projeto `minhas-capsulas` | A **casa** | `src/firebase/config.js` |
 | Configuração do projeto | O **endereço** da casa | `firebaseConfig` |
-| Authentication (login) | O **porteiro**, que confere quem entra | `porteiro` em `js/firebase.js` |
+| Authentication (login) | O **porteiro**, que confere quem entra | `porteiro` em `src/firebase/firebase.js` |
 | Regras de segurança | A **lista do porteiro**: quem pode abrir o quê | `firebase/firestore.rules` |
-| Firestore (banco de dados) | O **armário** | `armario` em `js/firebase.js` |
-| Documento `users/{id}` | A **gaveta** de uma pessoa | `observarPreferencias`, `salvarPreferencias` |
+| Firestore (banco de dados) | O **armário** | `armario` em `src/firebase/firebase.js` |
+| Documento `users/{id}` | A **gaveta** de uma pessoa (só guarda a pasta de fichas) | — |
 | Coleção `users/{id}/capsulas` | A **pasta de fichas** dentro da gaveta | `acessarCapsulasDoUsuario` |
-| Documento de uma cápsula | Uma **ficha**, uma por sabor | `criar`, `atualizar`, `excluir` |
+| Documento de uma cápsula | Uma **ficha**, uma por sabor | `criar`, `atualizar`, `excluir`, `trocarTodas` |
 
 `{id}` é o número que o Google dá para cada conta. Cada pessoa tem a sua gaveta.
 
-## 2. O endereço (`js/firebase-config.js`)
+## 2. O endereço (`src/firebase/config.js`)
 
 ```js
 export const firebaseConfig = {
@@ -32,7 +32,7 @@ export const firebaseConfig = {
 - **O que é:** diz ao app em qual casa bater.
 - **Pode ser público?** Sim. Um endereço não abre a porta: quem decide se alguém entra é o porteiro, seguindo as regras.
 - **O GitHub avisou que a chave "vazou".** É um alarme falso para este tipo de chave, e o alerta foi fechado.
-- **Proteção extra:** no Google Cloud, a chave só funciona em três sites: `localhost:8000` (testes no seu computador), `dancarvalhodev.github.io` (o site publicado) e `minhas-capsulas.firebaseapp.com` (a janelinha de login do Google). Para testar em outra porta ou em outro site, é preciso incluí-lo lá (seção 8).
+- **Proteção extra:** no Google Cloud, a chave só funciona em alguns sites: `localhost:5173` (o `npm run dev` e o `npm run preview` no seu computador; o `localhost:8000` do MVP ainda está na lista), `dancarvalhodev.github.io` (o site publicado) e `minhas-capsulas.firebaseapp.com` (a janelinha de login do Google). Para testar em outra porta ou em outro site, é preciso incluí-lo lá (seção 8).
 
 ## 3. O porteiro (login com Google)
 
@@ -64,19 +64,13 @@ Linha a linha:
 | Você, logado, abre a sua gaveta | Sim |
 | Você, logado, tenta abrir a gaveta de outra pessoa | Não |
 | Alguém sem login tenta abrir qualquer gaveta | Não |
-| Alguém copia o endereço (`firebase-config.js`) e tenta ler os dados | Não: o endereço não é login |
+| Alguém copia o endereço (`config.js`) e tenta ler os dados | Não: o endereço não é login |
 
 O arquivo do repositório é uma **cópia**. A lista que vale é a publicada no console do Firebase. Se mudar o arquivo, cole a versão nova no console (seção 8).
 
 ## 5. O armário: gaveta e fichas
 
-**Gaveta** `users/{id}`: guarda as preferências da pessoa.
-
-```json
-{ "maquina": "auto" }
-```
-
-`maquina` é `"auto"` (máquina com seletor) ou `"manual"`. Se a gaveta estiver vazia, o app usa `"auto"`.
+**Gaveta** `users/{id}`: a gaveta da pessoa. Hoje ela só serve para guardar a pasta de fichas. (Contas antigas podem ter um campo `maquina` aqui, de quando o app tinha modo manual; ele não é mais usado.)
 
 **Fichas** `users/{id}/capsulas/{idDaFicha}`: uma por sabor.
 
@@ -97,7 +91,7 @@ O arquivo do repositório é uma **cópia**. A lista que vale é a publicada no 
 
 O id de cada ficha é criado pelo próprio Firebase.
 
-## 6. `js/firebase.js` função por função
+## 6. `src/firebase/firebase.js` função por função
 
 Este é o único arquivo que conversa com o Firebase. O resto do app só usa as funções abaixo.
 
@@ -105,9 +99,13 @@ Este é o único arquivo que conversa com o Firebase. O resto do app só usa as 
 ```js
 const conexaoFirebase = initializeApp(firebaseConfig);
 const porteiro = getAuth(conexaoFirebase);
-const armario = getFirestore(conexaoFirebase);
+const armario = initializeFirestore(conexaoFirebase, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+});
 ```
 Vai até a casa pelo endereço e pega o porteiro e o armário dela.
+
+O `persistentLocalCache` é o **cache offline**: uma cópia do armário guardada no próprio aparelho (no IndexedDB do navegador). Sem internet, o app abre o catálogo por essa cópia, e os cliques (Fazer uma, −/+) ficam anotados até a conexão voltar, quando são levados ao armário de verdade. O `persistentMultipleTabManager` deixa a cópia funcionar com o app aberto em mais de uma aba.
 
 **Login**
 ```js
@@ -117,14 +115,6 @@ sairDaConta()           // desconecta
 ```
 Conversam com o porteiro. `observarLogin` é como pedir ao porteiro: "me avise quando alguém chegar ou sair".
 
-**Preferências (a gaveta)**
-```js
-observarPreferencias(idDoUsuario, aoMudar, aoFalhar)
-salvarPreferencias(idDoUsuario, { maquina: "manual" })
-```
-- `observarPreferencias` fica de olho na gaveta e avisa a cada mudança, inclusive mudanças feitas em outro aparelho.
-- `salvarPreferencias` grava só o campo enviado e mantém o resto (`merge: true`).
-
 **Cápsulas (as fichas)**
 ```js
 const capsulas = acessarCapsulasDoUsuario(idDoUsuario);
@@ -132,8 +122,9 @@ capsulas.observar(aoMudar, aoFalhar)  // entrega a lista agora e a cada mudança
 capsulas.criar(dados)                 // ficha nova
 capsulas.atualizar(id, campos)        // muda só os campos enviados
 capsulas.excluir(id)                  // joga a ficha fora
+capsulas.trocarTodas(ids, novas)      // apaga as fichas atuais e guarda as novas (importar backup)
 ```
-Devolve as quatro ações que o app faz com a pasta de fichas da pessoa.
+Devolve as cinco ações que o app faz com a pasta de fichas da pessoa. `trocarTodas` usa o `writeBatch` do Firebase: é como esvaziar a pasta e pôr a pilha nova numa viagem só. Ou o armário faz tudo, ou não faz nada, então um backup nunca fica importado pela metade.
 
 **Estoque**
 ```js

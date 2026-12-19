@@ -1,0 +1,26 @@
+/* A aba Adicionar: duas caixas lado a lado no computador, uma embaixo da outra no celular. */
+.opcoes-de-adicionar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.opcao-de-adicionar {
+  background: var(--superficie);
+  border: var(--borda);
+  box-shadow: var(--sombra-cartao);
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  animation: surgir var(--duracao) ease-out;
+}
+.opcao-de-adicionar p {
+  margin: 0;
+}
+/* "Importar backup" é um <label>, não um <button>: centraliza o texto como num botão. */
+.botao-de-arquivo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}

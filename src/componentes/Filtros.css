@@ -1,0 +1,50 @@
+/* A barra acima dos cartões: filtros quadrados e busca. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  min-height: 44px;
+  padding: 0 12px;
+  border: var(--borda);
+  border-radius: 0;
+  background: var(--superficie);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+/* O filtro ativo fica "aceso": fundo da cor da tinta e texto da cor do fundo. */
+.chip[aria-pressed="true"] {
+  background: var(--tinta);
+  color: var(--fundo);
+}
+.toolbar .search {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+/* No celular: os filtros viram uma linha só, que rola para o lado com o dedo.
+   A busca fica embaixo, ocupando a largura toda. */
+@media (max-width: 600px) {
+  .chips {
+    flex: 1 1 100%;
+    min-width: 0; /* deixa a linha ficar mais estreita que os botões; o resto rola */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px; /* espaço para a barra de rolagem não colar nos botões */
+  }
+  .chip {
+    flex-shrink: 0; /* sem isto, os botões se espremeriam em vez de rolar */
+  }
+  .toolbar .search {
+    flex-basis: 100%;
+  }
+}

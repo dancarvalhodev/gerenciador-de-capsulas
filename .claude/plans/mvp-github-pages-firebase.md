@@ -1,5 +1,7 @@
 # Plano: MVP no GitHub Pages com Firebase
 
+> **Concluído.** Este plano fica como histórico; o plano atual é o [da v2](v2-react-pwa-brutalista.md).
+
 ## Objetivo
 Transformar o protótipo `capsulas.html` (feito como Artifact no claude.ai) num site estático publicado no **GitHub Pages**, com os dados no **Firebase (Firestore)** para sincronizar entre aparelhos (celular e PC). Nenhuma dependência da infraestrutura do claude.ai.
 

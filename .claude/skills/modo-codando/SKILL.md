@@ -154,6 +154,11 @@ Está tudo correto? Posso seguir para a etapa N+1 — <título>?
 Seja fiel sobre o estado: se nada foi testado, escreva isso no título ("arquivos escritos, não
 testados") em vez de "concluída". O dev decide com base nesse relatório.
 
+**O relatório é um resumo de verdade.** Uma linha por arquivo, "Como funciona" em 2 ou 3 frases
+e "Para conferir" só com os passos que importam. Detalhes de implementação, motivos de cada
+escolha e casos raros ficam de fora: o dev vê o código e pergunta se quiser. O mesmo vale para
+qualquer resposta: curta e direta.
+
 A documentação faz parte da etapa. A documentação do projeto fica em `docs/` (um documento por
 assunto, com o porquê das decisões) e no `README.md`; enquanto a pasta `docs/` não existir, use
 o `README.md`. Ao mudar o comportamento de um assunto documentado, atualize o documento na mesma

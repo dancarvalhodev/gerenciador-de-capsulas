@@ -1,0 +1,54 @@
+# Publica o site no GitHub Pages a cada push na master.
+# O GitHub monta o app (npm run build) num computador dele e publica a pasta dist/.
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: # permite rodar de novo à mão, pela aba Actions
+
+# O que este fluxo pode fazer no repositório: ler o código e publicar no Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Se dois pushes chegarem juntos, a publicação em andamento termina antes da próxima começar.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Node 24 (o Firebase 13 pede 24.12 ou mais novo)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar as dependências nas versões do package-lock.json
+        run: npm ci
+
+      - name: Montar o site na pasta dist/
+        run: npm run build
+
+      - name: Guardar a pasta dist/ para publicar
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: publicacao
+        uses: actions/deploy-pages@v5
