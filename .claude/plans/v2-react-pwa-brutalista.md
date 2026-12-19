@@ -156,14 +156,14 @@ Sem ids do Firestore (backup do catálogo). `versao` é a versão do app (2). Im
    - "Importar backup" abre o seletor de arquivo, valida o JSON (`app`, `versao`, campos de cada sabor, `barras` de 1 a 7, `estoque` ≥ 0) e avisa que o catálogo atual será apagado. Só troca tudo depois da confirmação.
    - Arquivo inválido mostra uma mensagem clara e não grava nada.
 
-8. **PWA** (entregue, aguardando conferência). `vite-plugin-pwa` 2.0.0; ícones em `public/icones/` (SVG convertido com o `qlmanage` do macOS); cache offline do Firestore ligado, com o ok do dev. As fontes foram copiadas para `src/fontes/` (só "latin"), a pedido do dev, e entram no cache do service worker: sem internet, o app fica igual.
+8. ✅ **PWA**. `vite-plugin-pwa` 2.0.0; ícones em `public/icones/` (SVG convertido com o `qlmanage` do macOS); cache offline do Firestore ligado, com o ok do dev. As fontes foram copiadas para `src/fontes/` (só "latin"), a pedido do dev, e entram no cache do service worker: sem internet, o app fica igual.
    - `vite-plugin-pwa` com manifest em português (`name: "Minhas Cápsulas"`, `short_name: "Cápsulas"`, `theme_color` e `background_color` do tema, `display: "standalone"`, `start_url` e `scope` com o caminho base).
    - Ícones 192 e 512 px e uma versão maskable, no estilo do visual (caixa amarela com borda preta e a letra "C" ou uma cápsula simples).
    - Perguntar ao dev se liga o cache offline do Firestore (`persistentLocalCache`). Com ele, o catálogo abre sem internet e os cliques são gravados quando a conexão voltar.
    - Testar o login dentro do app instalado (Android e iOS). O popup do Google pode falhar no iOS instalado. Se falhar, registrar no plano e decidir com o dev (por exemplo, mostrar a dica "entre pelo navegador antes de instalar").
    - Conferir: Lighthouse mostra o app como instalável; instalar no celular e abrir sem internet.
 
-9. **Documentação:**
+9. **Documentação** (entregue, aguardando conferência):
     - `README.md`: o que mudou, link do site, `npm install` e `npm run dev`, como o deploy acontece.
     - `docs/como-o-app-funciona.md`: reescrever o mapa de arquivos e o "caminho de um clique" para React (componente → hook → `firebase.js` → armário → observação → React redesenha).
     - `docs/firebase.md`: cache offline (se ligado) e a URL nova do localhost na restrição da chave.

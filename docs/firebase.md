@@ -8,18 +8,18 @@ Pense no Firebase como uma **casa** na internet onde os dados moram.
 
 | No Firebase | Na analogia | Onde aparece no código |
 | --- | --- | --- |
-| Projeto `minhas-capsulas` | A **casa** | `js/firebase-config.js` |
+| Projeto `minhas-capsulas` | A **casa** | `src/firebase/config.js` |
 | Configuração do projeto | O **endereço** da casa | `firebaseConfig` |
-| Authentication (login) | O **porteiro**, que confere quem entra | `porteiro` em `js/firebase.js` |
+| Authentication (login) | O **porteiro**, que confere quem entra | `porteiro` em `src/firebase/firebase.js` |
 | Regras de segurança | A **lista do porteiro**: quem pode abrir o quê | `firebase/firestore.rules` |
-| Firestore (banco de dados) | O **armário** | `armario` em `js/firebase.js` |
+| Firestore (banco de dados) | O **armário** | `armario` em `src/firebase/firebase.js` |
 | Documento `users/{id}` | A **gaveta** de uma pessoa (só guarda a pasta de fichas) | — |
 | Coleção `users/{id}/capsulas` | A **pasta de fichas** dentro da gaveta | `acessarCapsulasDoUsuario` |
 | Documento de uma cápsula | Uma **ficha**, uma por sabor | `criar`, `atualizar`, `excluir`, `trocarTodas` |
 
 `{id}` é o número que o Google dá para cada conta. Cada pessoa tem a sua gaveta.
 
-## 2. O endereço (`js/firebase-config.js`)
+## 2. O endereço (`src/firebase/config.js`)
 
 ```js
 export const firebaseConfig = {
@@ -32,7 +32,7 @@ export const firebaseConfig = {
 - **O que é:** diz ao app em qual casa bater.
 - **Pode ser público?** Sim. Um endereço não abre a porta: quem decide se alguém entra é o porteiro, seguindo as regras.
 - **O GitHub avisou que a chave "vazou".** É um alarme falso para este tipo de chave, e o alerta foi fechado.
-- **Proteção extra:** no Google Cloud, a chave só funciona em três sites: `localhost:8000` (testes no seu computador), `dancarvalhodev.github.io` (o site publicado) e `minhas-capsulas.firebaseapp.com` (a janelinha de login do Google). Para testar em outra porta ou em outro site, é preciso incluí-lo lá (seção 8).
+- **Proteção extra:** no Google Cloud, a chave só funciona em alguns sites: `localhost:5173` (o `npm run dev` e o `npm run preview` no seu computador; o `localhost:8000` do MVP ainda está na lista), `dancarvalhodev.github.io` (o site publicado) e `minhas-capsulas.firebaseapp.com` (a janelinha de login do Google). Para testar em outra porta ou em outro site, é preciso incluí-lo lá (seção 8).
 
 ## 3. O porteiro (login com Google)
 
@@ -64,7 +64,7 @@ Linha a linha:
 | Você, logado, abre a sua gaveta | Sim |
 | Você, logado, tenta abrir a gaveta de outra pessoa | Não |
 | Alguém sem login tenta abrir qualquer gaveta | Não |
-| Alguém copia o endereço (`firebase-config.js`) e tenta ler os dados | Não: o endereço não é login |
+| Alguém copia o endereço (`config.js`) e tenta ler os dados | Não: o endereço não é login |
 
 O arquivo do repositório é uma **cópia**. A lista que vale é a publicada no console do Firebase. Se mudar o arquivo, cole a versão nova no console (seção 8).
 
@@ -91,7 +91,7 @@ O arquivo do repositório é uma **cópia**. A lista que vale é a publicada no 
 
 O id de cada ficha é criado pelo próprio Firebase.
 
-## 6. `js/firebase.js` função por função
+## 6. `src/firebase/firebase.js` função por função
 
 Este é o único arquivo que conversa com o Firebase. O resto do app só usa as funções abaixo.
 
