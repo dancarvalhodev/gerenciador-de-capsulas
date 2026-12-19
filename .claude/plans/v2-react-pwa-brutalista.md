@@ -13,7 +13,8 @@ O plano do MVP (`mvp-github-pages-firebase.md`) fica como histórico. A partir d
 | Estilo | CSS puro com tokens em variáveis (`src/styles/tokens.css`), um arquivo de CSS por componente quando fizer sentido. Sem Tailwind, sem biblioteca de componentes. |
 | Hospedagem | Continua no **GitHub Pages**, mesma URL. O deploy passa a ser por **GitHub Actions**: a cada push na `master`, o Action roda `npm ci && npm run build` e publica a pasta `dist/`. |
 | Caminho base | `base: "/gerenciador-de-capsulas/"` no `vite.config.js` (o site mora numa subpasta do `github.io`). |
-| Dados | **Mesmo modelo e mesmas coleções** do MVP (`users/{uid}` e `users/{uid}/capsulas`). |
+| Dados | **Mesmo modelo** do MVP, em `users/{uid}/capsulas`. |
+| Máquina | **Só máquina com seletor de barras.** O suporte à máquina manual (selo AUTO/MANUAL, "pare em ≈ ml", `ML_POR_BARRA`, dica do topo e o campo `maquina` em `users/{uid}`) foi removido por decisão do dev, depois do passo 7. |
 | Persistência local | O app continua sem `localStorage` próprio. O **cache offline do Firestore** (IndexedDB, gerido pelo Firebase) passa a ser ativado, para o PWA abrir sem internet. Confirmar com o dev no passo 8 antes de ligar. |
 | PWA | `vite-plugin-pwa`: manifest, ícones e service worker gerados no build. |
 | Backup | Exportar baixa um `.json`; importar avisa que o catálogo atual será apagado e, confirmado, troca tudo pelo do arquivo. |
@@ -28,7 +29,7 @@ Referência: canvas "Minhas Cápsulas — direções visuais", artboard C. Os va
 | `--fundo` | `#fff6dc` | fundo da página |
 | `--superficie` | `#ffffff` | cartões, campos, filtros inativos |
 | `--tinta` | `#111111` | texto, bordas, sombras, LEDs acesos |
-| `--destaque` | `#ffd23f` | botão principal ("Fazer uma", "Desfazer", selo da máquina) |
+| `--destaque` | `#ffd23f` | botão principal ("Fazer uma", "Desfazer") |
 | `--quente` | `#ff9b6a` | faixa do cabeçalho do cartão quente |
 | `--frio` | `#8ecbff` | faixa do cabeçalho do cartão gelado |
 | `--alerta` | `#ff7a45` | selo "Acabando", número de "acabando" no resumo |
@@ -49,11 +50,11 @@ Referência: canvas "Minhas Cápsulas — direções visuais", artboard C. Os va
 - Toques de pelo menos 44 px.
 
 **Peças da tela principal**
-- Cabeçalho: "MINHAS CÁPSULAS" em duas linhas (Archivo Black ~34 px) e, à direita, o selo amarelo "MÁQUINA: AUTO" (abre a troca de máquina).
+- Cabeçalho: "MINHAS CÁPSULAS" em duas linhas (Archivo Black ~34 px) e, à direita, o e-mail e "Sair".
 - Resumo: uma caixa dividida em 3 colunas com borda entre elas: sabores, bebidas e acabando (esta coluna com fundo `--alerta`).
 - Filtros: botões quadrados; o ativo fica preto com texto creme.
 - Busca: campo com borda grossa, placeholder "BUSCAR SABOR…".
-- Cartão: faixa de cabeçalho colorida pela temperatura, com nome em caixa alta e, à direita, os selos ("ACABANDO") e "QUENTE"/"GELADO". Corpo com um passo por linha: rótulo numerado ("1. LEITE"), **7 quadradinhos** (acesos = `--tinta`, apagados = `--superficie`) e o número de barras. Embaixo: `−`, estoque grande, `+` e "FAZER UMA" amarelo à direita. No modo manual, a linha do passo mostra "PARE EM ≈120 ML" no lugar do número de barras.
+- Cartão: faixa de cabeçalho colorida pela temperatura, com nome em caixa alta e, à direita, os selos ("ACABANDO") e "QUENTE"/"GELADO". Corpo com um passo por linha: rótulo numerado ("1. LEITE"), **7 quadradinhos** (acesos = `--tinta`, apagados = `--superficie`) e o número de barras. Embaixo: `−`, estoque grande, `+` e "FAZER UMA" amarelo à direita.
 - Aviso de desfazer: faixa preta com texto creme, "CAPPUCCINO −1" e botão amarelo "DESFAZER".
 - Navegação inferior: 2 abas de largura igual, separadas por borda: CATÁLOGO e ADICIONAR. A ativa fica preta.
 
@@ -74,7 +75,6 @@ src/
   hooks/
     useLogin.js
     useCapsulas.js            # observa e expõe criar/atualizar/excluir/ajustarEstoque
-    usePreferencias.js
   componentes/                # Cabecalho, Resumo, Filtros, CartaoDoSabor, Editor, ListaPronta, AvisoDesfazer, NavInferior...
   telas/                      # Catalogo, Adicionar, Login
   utils/
@@ -97,7 +97,6 @@ Os arquivos antigos (`js/`, `css/`, `legado/`) saem no passo 3d, depois que a ve
   "app": "minhas-capsulas",
   "versao": 2,
   "exportadoEm": "2026-12-17T10:00:00.000Z",
-  "maquina": "auto",
   "capsulas": [ { "nome": "Cappuccino", "categoria": "leite", "temp": "quente", "passos": [...], "estoque": 6, "nota": "" } ]
 }
 ```
@@ -152,7 +151,7 @@ Sem ids do Firestore (backup do catálogo). `versao` é a versão do app (2). Im
    ✅ **6c. Desfazer:**
    - `AvisoDesfazer`: depois de "Fazer uma", `−` ou `+`, mostra "NOME −1" por 5 segundos com "DESFAZER", que grava a variação contrária. Um aviso novo substitui o anterior.
 
-7. **Backup em JSON** (entregue, aguardando conferência). A confirmação usa o `confirm()` do navegador, sem janela própria. Importar também restaura o modo da máquina.
+7. **Backup em JSON** (entregue, aguardando conferência). A confirmação usa o `confirm()` do navegador, sem janela própria.
    - Na aba Adicionar (ou num menu da conta), "Exportar backup" baixa `minhas-capsulas-AAAA-MM-DD.json`.
    - "Importar backup" abre o seletor de arquivo, valida o JSON (`app`, `versao`, campos de cada sabor, `barras` de 1 a 7, `estoque` ≥ 0) e avisa que o catálogo atual será apagado. Só troca tudo depois da confirmação.
    - Arquivo inválido mostra uma mensagem clara e não grava nada.
@@ -174,7 +173,7 @@ Sem ids do Firestore (backup do catálogo). `versao` é a versão do app (2). Im
     - Publicar, nesta ordem: o dev muda, em Settings → Pages, a fonte de "Deploy from a branch" para **"GitHub Actions"** (o site atual continua no ar); depois leva a `refactoring/v2` para a `master` e faz o push. Se a v2 chegar à `master` antes da troca, o Pages publica o código sem build e o site sai do ar.
     - Conferir: o Action fica verde, o site abre na mesma URL e o login funciona no endereço publicado.
     - O teste do app instalado no celular, do passo 8, também acontece aqui, porque depende do site publicado.
-    - tudo da lista do MVP (login/logout, adicionar pela lista, editar/excluir, Fazer uma e −/+, sincronização entre duas abas, filtros e busca, modo da máquina, tema escuro, 375 px);
+    - tudo da lista do MVP (login/logout, adicionar pela lista, editar/excluir, Fazer uma e −/+, sincronização entre duas abas, filtros e busca, tema escuro, 375 px);
     - desfazer (inclusive dois cliques seguidos);
     - exportar, apagar um sabor, importar e ver o sabor voltar; importar arquivo inválido;
     - instalar como app, abrir offline, voltar online e ver as mudanças sincronizarem.

@@ -5,7 +5,7 @@
   --superficie: #ffffff; /* cartões, campos, filtros inativos */
   --tinta: #111111; /* texto, bordas, sombras e barras acesas */
   --tinta-suave: #4d483b; /* texto secundário */
-  --destaque: #ffd23f; /* botão principal e selo da máquina */
+  --destaque: #ffd23f; /* botão principal */
   --quente: #ff9b6a; /* faixa do cartão quente */
   --frio: #8ecbff; /* faixa do cartão gelado */
   --alerta: #ff7a45; /* selo "Acabando" e coluna "acabando" do resumo */

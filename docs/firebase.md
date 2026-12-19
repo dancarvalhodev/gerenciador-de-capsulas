@@ -13,7 +13,7 @@ Pense no Firebase como uma **casa** na internet onde os dados moram.
 | Authentication (login) | O **porteiro**, que confere quem entra | `porteiro` em `js/firebase.js` |
 | Regras de segurança | A **lista do porteiro**: quem pode abrir o quê | `firebase/firestore.rules` |
 | Firestore (banco de dados) | O **armário** | `armario` em `js/firebase.js` |
-| Documento `users/{id}` | A **gaveta** de uma pessoa | `observarPreferencias`, `salvarPreferencias` |
+| Documento `users/{id}` | A **gaveta** de uma pessoa (só guarda a pasta de fichas) | — |
 | Coleção `users/{id}/capsulas` | A **pasta de fichas** dentro da gaveta | `acessarCapsulasDoUsuario` |
 | Documento de uma cápsula | Uma **ficha**, uma por sabor | `criar`, `atualizar`, `excluir`, `trocarTodas` |
 
@@ -70,13 +70,7 @@ O arquivo do repositório é uma **cópia**. A lista que vale é a publicada no 
 
 ## 5. O armário: gaveta e fichas
 
-**Gaveta** `users/{id}`: guarda as preferências da pessoa.
-
-```json
-{ "maquina": "auto" }
-```
-
-`maquina` é `"auto"` (máquina com seletor) ou `"manual"`. Se a gaveta estiver vazia, o app usa `"auto"`.
+**Gaveta** `users/{id}`: a gaveta da pessoa. Hoje ela só serve para guardar a pasta de fichas. (Contas antigas podem ter um campo `maquina` aqui, de quando o app tinha modo manual; ele não é mais usado.)
 
 **Fichas** `users/{id}/capsulas/{idDaFicha}`: uma por sabor.
 
@@ -116,14 +110,6 @@ entrarComGoogle()       // abre a janelinha do Google
 sairDaConta()           // desconecta
 ```
 Conversam com o porteiro. `observarLogin` é como pedir ao porteiro: "me avise quando alguém chegar ou sair".
-
-**Preferências (a gaveta)**
-```js
-observarPreferencias(idDoUsuario, aoMudar, aoFalhar)
-salvarPreferencias(idDoUsuario, { maquina: "manual" })
-```
-- `observarPreferencias` fica de olho na gaveta e avisa a cada mudança, inclusive mudanças feitas em outro aparelho.
-- `salvarPreferencias` grava só o campo enviado e mantém o resto (`merge: true`).
 
 **Cápsulas (as fichas)**
 ```js

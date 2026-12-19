@@ -15,7 +15,6 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
-  setDoc,
   increment,
   writeBatch,
 } from "firebase/firestore";
@@ -41,27 +40,6 @@ export function entrarComGoogle() {
 
 export function sairDaConta() {
   return signOut(porteiro);
-}
-
-/* ---------- preferências: a gaveta users/{idDoUsuario} ---------- */
-
-// Chama `quandoMudar` com o conteúdo da gaveta, agora e a cada mudança.
-// Devolve a função que para de observar.
-export function observarPreferencias(idDoUsuario, quandoMudar, quandoFalhar) {
-  const gaveta = doc(armario, "users", idDoUsuario);
-  return onSnapshot(
-    gaveta,
-    (conteudo) => {
-      quandoMudar(conteudo.data() || {}); // gaveta que ainda não existe = {}
-    },
-    quandoFalhar,
-  );
-}
-
-// `merge: true` altera só os campos enviados e mantém o resto da gaveta.
-export function salvarPreferencias(idDoUsuario, preferencias) {
-  const gaveta = doc(armario, "users", idDoUsuario);
-  return setDoc(gaveta, preferencias, { merge: true });
 }
 
 /* ---------- cápsulas: as fichas em users/{idDoUsuario}/capsulas ---------- */

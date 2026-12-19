@@ -146,15 +146,7 @@ input[type="search"] {
   text-transform: uppercase;
 }
 
-/* ---------- caixas de aviso: dica da máquina, login, carregando, catálogo vazio ---------- */
-.tip {
-  background: var(--superficie);
-  border: var(--borda);
-  padding: 12px 16px;
-}
-.tip p {
-  margin: 0;
-}
+/* ---------- caixas de aviso: login, carregando, catálogo vazio ---------- */
 .empty {
   background: var(--superficie);
   border: var(--borda);

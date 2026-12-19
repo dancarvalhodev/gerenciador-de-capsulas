@@ -1,8 +1,8 @@
 // Montar e conferir o arquivo de backup. JavaScript puro: não usa React nem Firebase.
 import { NOMES_DAS_CATEGORIAS } from "../dados.js";
 
-// O que vai para o arquivo: o catálogo sem os ids do Firestore, e o modo da máquina.
-export function montarBackup(capsulas, maquina) {
+// O que vai para o arquivo: o catálogo sem os ids do Firestore.
+export function montarBackup(capsulas) {
   const sabores = capsulas.map((capsula) => ({
     nome: capsula.nome,
     categoria: capsula.categoria,
@@ -15,7 +15,6 @@ export function montarBackup(capsulas, maquina) {
     app: "minhas-capsulas",
     versao: 2, // a versão do app
     exportadoEm: new Date().toISOString(),
-    maquina: maquina,
     capsulas: sabores,
   };
 }
@@ -28,7 +27,7 @@ export function nomeDoArquivo(hoje) {
   return `minhas-capsulas-${ano}-${mes}-${dia}.json`;
 }
 
-// Lê o texto do arquivo e devolve { maquina, capsulas }. Arquivo inválido: lança um erro
+// Lê o texto do arquivo e devolve a lista de sabores. Arquivo inválido: lança um erro
 // com a mensagem para mostrar ao usuário.
 export function lerBackup(texto) {
   let backup;
@@ -59,10 +58,7 @@ export function lerBackup(texto) {
     });
   }
 
-  let maquina = "auto";
-  if (backup.maquina === "manual") maquina = "manual";
-
-  return { maquina, capsulas };
+  return capsulas;
 }
 
 // As mesmas regras do editor: nome preenchido, tipo e água conhecidos, 1 ou 2 cápsulas

@@ -8,9 +8,6 @@ export const NOMES_DAS_CATEGORIAS = {
   cha: "Chá e outros",
 };
 
-// Cada barra da escala da tampa (1 a 7) equivale a mais ou menos 30 ml de água.
-export const ML_POR_BARRA = 30;
-
 // Com esta quantidade de bebidas ou menos, o sabor ganha o selo "Acabando".
 export const LIMITE_ACABANDO = 2;
 

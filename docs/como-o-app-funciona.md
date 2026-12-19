@@ -12,7 +12,7 @@ O caminho de um clique até o dado salvo, arquivo por arquivo. Os termos do Fire
 | `js/firebase.js` | O único arquivo que conversa com o Firebase (login e dados). |
 | `js/firebase-config.js` | O endereço público do projeto no Firebase. |
 | `js/html.js` | Funções que montam o HTML de cada pedaço da tela (cartão, resumo, lista). Não mexem na página nem no Firebase. |
-| `js/dados.js` | Valores fixos: nomes das categorias, ml por barra, limite "Acabando" e a lista pronta de sabores. |
+| `js/dados.js` | Valores fixos: nomes das categorias, limite "Acabando" e a lista pronta de sabores. |
 | `firebase/firestore.rules` | Cópia das regras de segurança publicadas no console. |
 
 Quem chama quem:
@@ -78,7 +78,6 @@ Chega a lista nova, e `desenharTela()` remonta os cartões com o estoque atualiz
 | --- | --- |
 | Adicionar um sabor à lista pronta | `src/dados.js`, em `LISTA_PRONTA`: copie uma linha parecida e troque os valores. Sabores que o usuário cria pelo app já entram na lista sozinhos (`montarListaDeSabores`, em `src/utils/capsulas.js`). |
 | Mudar quando aparece "Acabando" | `js/dados.js`, `LIMITE_ACABANDO` (hoje 2). |
-| Mudar os ml por barra | `js/dados.js`, `ML_POR_BARRA` (hoje 30). |
 | Mudar os nomes das categorias | `js/dados.js`, `NOMES_DAS_CATEGORIAS`. |
 | Mudar textos fixos da página (títulos, rodapé, botões) | `index.html`. |
 | Mudar textos dos cartões, das dicas da máquina ou do catálogo vazio | `js/html.js` (`cartaoDoSaborHTML`, `DICAS_POR_MAQUINA`, `CATALOGO_VAZIO_HTML`). |

@@ -4,7 +4,6 @@ import Cabecalho from "./componentes/Cabecalho.jsx";
 import NavInferior from "./componentes/NavInferior.jsx";
 import { useCapsulas } from "./hooks/useCapsulas.js";
 import { useLogin } from "./hooks/useLogin.js";
-import { usePreferencias } from "./hooks/usePreferencias.js";
 import Adicionar from "./telas/Adicionar.jsx";
 import Catalogo from "./telas/Catalogo.jsx";
 import Login from "./telas/Login.jsx";
@@ -41,7 +40,6 @@ export default function App() {
 
 // Fica separada do App porque só dá para abrir a gaveta da pessoa quando há alguém logado.
 function AreaLogada({ usuario }) {
-  const maquina = usePreferencias(usuario.uid);
   // As cápsulas ficam aqui, e não em cada tela: trocar de aba não volta a "Carregando…".
   const { capsulas, falhou } = useCapsulas(usuario.uid);
   const [aba, setAba] = useState("catalogo"); // "catalogo" ou "adicionar"
@@ -58,19 +56,18 @@ function AreaLogada({ usuario }) {
         capsulas={capsulas}
         falhou={falhou}
         idDoUsuario={usuario.uid}
-        maquina={maquina}
         irParaAdicionar={irParaAdicionar}
       />
     );
   }
   if (aba === "adicionar") {
-    tela = <Adicionar capsulas={capsulas} maquina={maquina} idDoUsuario={usuario.uid} />;
+    tela = <Adicionar capsulas={capsulas} idDoUsuario={usuario.uid} />;
   }
 
   // <> </> agrupa os componentes sem criar uma <div> a mais na página.
   return (
     <>
-      <Cabecalho usuario={usuario} maquina={maquina} />
+      <Cabecalho usuario={usuario} />
       {tela}
       <NavInferior aba={aba} setAba={setAba} />
     </>

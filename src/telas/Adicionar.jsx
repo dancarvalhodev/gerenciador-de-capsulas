@@ -5,7 +5,7 @@ import EditorDeCapsula from "../componentes/EditorDeCapsula.jsx";
 import ListaPronta from "../componentes/ListaPronta.jsx";
 import "./Adicionar.css";
 
-export default function Adicionar({ capsulas, maquina, idDoUsuario }) {
+export default function Adicionar({ capsulas, idDoUsuario }) {
   // Qual janela está aberta: "nenhuma", "lista" ou "nova".
   const [janela, setJanela] = useState("nenhuma");
 
@@ -46,10 +46,8 @@ export default function Adicionar({ capsulas, maquina, idDoUsuario }) {
             Nova cápsula
           </button>
         </section>
-        {/* O backup também compara com o catálogo: só aparece depois que ele carrega. */}
-        {capsulasCarregadas && (
-          <Backup capsulas={capsulas} maquina={maquina} idDoUsuario={idDoUsuario} />
-        )}
+        {/* O backup usa o catálogo (para exportar e para apagar): só aparece depois que ele carrega. */}
+        {capsulasCarregadas && <Backup capsulas={capsulas} idDoUsuario={idDoUsuario} />}
       </div>
       {/* Fechadas, as janelas nem existem: cada abertura começa do zero. */}
       {janela === "lista" && capsulasCarregadas && (

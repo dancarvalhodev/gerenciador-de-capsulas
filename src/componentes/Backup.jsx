@@ -1,14 +1,14 @@
 // A caixa "Backup" da aba Adicionar: baixa o catálogo num arquivo e o traz de volta.
 import { useState } from "react";
-import { acessarCapsulasDoUsuario, salvarPreferencias } from "../firebase/firebase.js";
+import { acessarCapsulasDoUsuario } from "../firebase/firebase.js";
 import { lerBackup, montarBackup, nomeDoArquivo } from "../utils/backup.js";
 
-export default function Backup({ capsulas, maquina, idDoUsuario }) {
+export default function Backup({ capsulas, idDoUsuario }) {
   const [importando, setImportando] = useState(false);
 
   // Cria um arquivo na memória do navegador e "clica" num link invisível para baixá-lo.
   function exportar() {
-    const texto = JSON.stringify(montarBackup(capsulas, maquina), null, 2);
+    const texto = JSON.stringify(montarBackup(capsulas), null, 2);
     const arquivo = new Blob([texto], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(arquivo);
@@ -22,9 +22,9 @@ export default function Backup({ capsulas, maquina, idDoUsuario }) {
     evento.target.value = ""; // limpa o campo: escolher o mesmo arquivo de novo também funciona
     if (!arquivo) return;
 
-    let backup;
+    let saboresDoBackup;
     try {
-      backup = lerBackup(await arquivo.text());
+      saboresDoBackup = lerBackup(await arquivo.text());
     } catch (erro) {
       alert(erro.message);
       return;
@@ -32,15 +32,14 @@ export default function Backup({ capsulas, maquina, idDoUsuario }) {
 
     const aviso =
       `Isto apaga os ${capsulas.length} sabores do catálogo e coloca no lugar ` +
-      `os ${backup.capsulas.length} do backup. Continuar?`;
+      `os ${saboresDoBackup.length} do backup. Continuar?`;
     if (!confirm(aviso)) return;
 
     setImportando(true);
     try {
       const fichas = acessarCapsulasDoUsuario(idDoUsuario);
       const idsAtuais = capsulas.map((capsula) => capsula.id);
-      await fichas.trocarTodas(idsAtuais, backup.capsulas);
-      await salvarPreferencias(idDoUsuario, { maquina: backup.maquina });
+      await fichas.trocarTodas(idsAtuais, saboresDoBackup);
       alert("Backup importado.");
     } catch (erro) {
       console.warn(erro);

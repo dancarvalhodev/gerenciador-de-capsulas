@@ -5,8 +5,7 @@ Catálogo pessoal de cápsulas Nescafé Dolce Gusto: como preparar cada sabor (q
 **Site:** https://dancarvalhodev.github.io/gerenciador-de-capsulas/ (hoje com a versão 1; a versão 2 vai ao ar pelo GitHub Actions quando chegar à `master`)
 
 ## O que o app faz
-- **Cartão por sabor** com as cápsulas na ordem de uso e as barras de água (1 a 7, a escala da tampa), com os ml aproximados.
-- **Modo da máquina:** com seletor de nível, o cartão destaca as barras; na manual, destaca "pare em ≈X ml".
+- **Cartão por sabor** com as cápsulas na ordem de uso e as barras de água (1 a 7, a escala da tampa), para máquinas com seletor de barras.
 - **Estoque:** botões − e +, e "Fazer uma" desconta 1. Selos "Acabando" e "Esgotado".
 - **Filtros e busca** por tipo, gelados, acabando e nome.
 - **Adicionar da lista:** sabores prontos, com a quantidade que chegou na caixa.

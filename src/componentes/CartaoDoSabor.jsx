@@ -1,6 +1,6 @@
 // O cartão de um sabor: mostra como preparar e tem os botões −, + e "Fazer uma".
 import { useState } from "react";
-import { ML_POR_BARRA, NOMES_DAS_CATEGORIAS } from "../dados.js";
+import { NOMES_DAS_CATEGORIAS } from "../dados.js";
 import { acessarCapsulasDoUsuario, somarNoArmario } from "../firebase/firebase.js";
 import { estaAcabando, quantidadeEmEstoque } from "../utils/capsulas.js";
 import "./CartaoDoSabor.css";
@@ -8,13 +8,7 @@ import "./CartaoDoSabor.css";
 // A escala de água impressa na tampa vai de 1 a 7 barras.
 const NIVEIS_DE_AGUA = [1, 2, 3, 4, 5, 6, 7];
 
-export default function CartaoDoSabor({
-  capsula,
-  maquina,
-  idDoUsuario,
-  abrirEdicao,
-  avisarMudanca,
-}) {
+export default function CartaoDoSabor({ capsula, idDoUsuario, abrirEdicao, avisarMudanca }) {
   // Cada cartão tem o seu `gravando`: enquanto um grava, os outros continuam livres.
   const [gravando, setGravando] = useState(false);
 
@@ -81,7 +75,7 @@ export default function CartaoDoSabor({
       <div className="card-body">
         <div className="steps">
           {passos.map((passo, indice) => (
-            <PassoDePreparo key={indice} passo={passo} numero={indice + 1} maquina={maquina} />
+            <PassoDePreparo key={indice} passo={passo} numero={indice + 1} />
           ))}
         </div>
 
@@ -140,12 +134,10 @@ function SeloDeEstoque({ capsula }) {
   return null; // tem bastante: sem selo
 }
 
-// Uma linha do cartão: "1. LEITE", as 7 barras e quanta água usar.
-function PassoDePreparo({ passo, numero, maquina }) {
-  // Na máquina com seletor, mostra as barras; na manual, até onde encher o copo.
+// Uma linha do cartão: "1. LEITE", as 7 barras e quantas barras usar.
+function PassoDePreparo({ passo, numero }) {
   let quantidade = `${passo.barras} barras`;
   if (passo.barras === 1) quantidade = "1 barra";
-  if (maquina === "manual") quantidade = `pare em ≈${passo.barras * ML_POR_BARRA} ml`;
 
   return (
     <div className="step">

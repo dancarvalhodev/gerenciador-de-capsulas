@@ -1,14 +1,13 @@
-// A aba Catálogo: dica, resumo, filtros, os cartões, a janela de editar e o aviso de desfazer.
+// A aba Catálogo: resumo, filtros, os cartões, a janela de editar e o aviso de desfazer.
 import { useState } from "react";
 import AvisoDesfazer from "../componentes/AvisoDesfazer.jsx";
 import CartaoDoSabor from "../componentes/CartaoDoSabor.jsx";
-import DicaDaMaquina from "../componentes/DicaDaMaquina.jsx";
 import EditorDeCapsula from "../componentes/EditorDeCapsula.jsx";
 import Filtros from "../componentes/Filtros.jsx";
 import Resumo from "../componentes/Resumo.jsx";
 import { combinaComFiltroEBusca, compararEsgotadosNoFim } from "../utils/capsulas.js";
 
-export default function Catalogo({ capsulas, falhou, idDoUsuario, maquina, irParaAdicionar }) {
+export default function Catalogo({ capsulas, falhou, idDoUsuario, irParaAdicionar }) {
   const [filtro, setFiltro] = useState("todas");
   const [busca, setBusca] = useState("");
   const [capsulaEmEdicao, setCapsulaEmEdicao] = useState(null); // null = editor fechado
@@ -34,7 +33,6 @@ export default function Catalogo({ capsulas, falhou, idDoUsuario, maquina, irPar
   // O filtro, a busca e o editor moram aqui porque a lista de cartões depende deles.
   return (
     <main className="app">
-      <DicaDaMaquina maquina={maquina} />
       <Resumo capsulas={capsulas} />
       <Filtros filtro={filtro} setFiltro={setFiltro} busca={busca} setBusca={setBusca} />
       <ListaDeCartoes
@@ -42,7 +40,6 @@ export default function Catalogo({ capsulas, falhou, idDoUsuario, maquina, irPar
         falhou={falhou}
         filtro={filtro}
         busca={busca}
-        maquina={maquina}
         idDoUsuario={idDoUsuario}
         abrirEdicao={abrirEdicao}
         avisarMudanca={avisarMudanca}
@@ -61,8 +58,7 @@ export default function Catalogo({ capsulas, falhou, idDoUsuario, maquina, irPar
       )}
       <p className="fine">
         As barras vêm da tampa de cada cápsula (escala de 1 a 7). Os valores da lista pronta são
-        sugestões; se a tampa disser outra coisa, edite o cartão. Os ml são aproximados, cerca de 30
-        ml por barra.
+        sugestões; se a tampa disser outra coisa, edite o cartão.
       </p>
     </main>
   );
@@ -73,7 +69,6 @@ function ListaDeCartoes({
   falhou,
   filtro,
   busca,
-  maquina,
   idDoUsuario,
   abrirEdicao,
   avisarMudanca,
@@ -105,7 +100,6 @@ function ListaDeCartoes({
         <CartaoDoSabor
           key={capsula.id}
           capsula={capsula}
-          maquina={maquina}
           idDoUsuario={idDoUsuario}
           abrirEdicao={abrirEdicao}
           avisarMudanca={avisarMudanca}

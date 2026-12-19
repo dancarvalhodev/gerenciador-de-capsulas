@@ -1,4 +1,4 @@
-/* O topo da página: título em duas linhas, selo da máquina, e-mail e "Sair". */
+/* O topo da página: título em duas linhas, e-mail e "Sair". */
 header.top {
   display: flex;
   flex-wrap: wrap;
@@ -15,12 +15,6 @@ header.top h1 {
   margin: 8px 0 0;
   max-width: 62ch;
 }
-.conta {
-  display: grid;
-  gap: 10px;
-  justify-items: end;
-  min-width: 0;
-}
 .user {
   display: flex;
   align-items: center;
@@ -34,64 +28,10 @@ header.top h1 {
   white-space: nowrap;
 }
 
-/* No celular, a conta desce para baixo do título e ocupa a largura toda:
-   selo à esquerda e, embaixo, o e-mail à esquerda e o "Sair" na ponta direita. */
+/* No celular, a conta desce para baixo do título: e-mail à esquerda e "Sair" na ponta direita. */
 @media (max-width: 600px) {
-  .conta {
-    width: 100%;
-    justify-items: stretch;
-  }
-  .selo-maquina {
-    justify-self: start;
-  }
   .user {
+    width: 100%;
     justify-content: space-between;
   }
-}
-
-/* O selo "MÁQUINA: [AUTO] [MANUAL]": a opção marcada fica amarela, a outra fica branca. */
-.selo-maquina {
-  display: inline-flex;
-  align-items: stretch;
-  border: var(--borda);
-  background: var(--superficie);
-  box-shadow: var(--sombra-botao);
-  font-family: var(--fonte-rotulo);
-  font-weight: 700;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-}
-.selo-maquina > span {
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-}
-.selo-maquina label {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border-left: var(--borda);
-  cursor: pointer;
-  position: relative; /* prende a bolinha invisível dentro do próprio label */
-  transition:
-    background-color var(--duracao),
-    color var(--duracao);
-}
-/* A bolinha do radio fica invisível (mas continua lá, para o teclado e o leitor de tela).
-   Quem mostra qual está marcado é a cor da caixa inteira. */
-.selo-maquina input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-/* `:has(input:checked)`: o label que tem dentro o radio marcado. */
-.selo-maquina label:has(input:checked) {
-  background: var(--destaque);
-  color: var(--tinta-sobre-cor);
-}
-.selo-maquina label:has(input:focus-visible) {
-  outline: 3px solid var(--tinta);
-  outline-offset: 3px;
 }

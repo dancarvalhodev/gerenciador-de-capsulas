@@ -1,7 +1,6 @@
 // A janela de criar ou editar um sabor. Sem `capsula`, cria um novo; com `capsula`, edita.
 // Quem usa: Catalogo.jsx, Adicionar.jsx e ListaPronta.jsx, só enquanto a janela está aberta.
 import { useEffect, useRef, useState } from "react";
-import { ML_POR_BARRA } from "../dados.js";
 import { acessarCapsulasDoUsuario } from "../firebase/firebase.js";
 import "./EditorDeCapsula.css";
 
@@ -265,7 +264,7 @@ function PassoNoEditor({ passo, indice, temDuasCapsulas, mudarPasso }) {
         />
       </label>
       <div className="field">
-        <span className="label">Barras de água · ≈{passo.barras * ML_POR_BARRA} ml</span>
+        <span className="label">Barras de água</span>
         <div className="ledpick" role="group" aria-label="Barras de água">
           {NIVEIS_DE_AGUA.map((nivel) => (
             <button
