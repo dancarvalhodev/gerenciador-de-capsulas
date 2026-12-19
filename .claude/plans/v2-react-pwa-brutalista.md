@@ -163,13 +163,13 @@ Sem ids do Firestore (backup do catálogo). `versao` é a versão do app (2). Im
    - Testar o login dentro do app instalado (Android e iOS). O popup do Google pode falhar no iOS instalado. Se falhar, registrar no plano e decidir com o dev (por exemplo, mostrar a dica "entre pelo navegador antes de instalar").
    - Conferir: Lighthouse mostra o app como instalável; instalar no celular e abrir sem internet.
 
-9. **Documentação** (entregue, aguardando conferência):
+9. ✅ **Documentação:**
     - `README.md`: o que mudou, link do site, `npm install` e `npm run dev`, como o deploy acontece.
     - `docs/como-o-app-funciona.md`: reescrever o mapa de arquivos e o "caminho de um clique" para React (componente → hook → `firebase.js` → armário → observação → React redesenha).
     - `docs/firebase.md`: cache offline (se ligado) e a URL nova do localhost na restrição da chave.
     - Mesmo critério de escrita do MVP: frases curtas, analogias, código curto → o que faz → analogia.
 
-10. **Publicar e testar** no site publicado e no app instalado:
+10. ✅ **Publicar e testar** no site publicado e no app instalado:
     - Publicar, nesta ordem: o dev muda, em Settings → Pages, a fonte de "Deploy from a branch" para **"GitHub Actions"** (o site atual continua no ar); depois leva a `refactoring/v2` para a `master` e faz o push. Se a v2 chegar à `master` antes da troca, o Pages publica o código sem build e o site sai do ar.
     - Conferir: o Action fica verde, o site abre na mesma URL e o login funciona no endereço publicado.
     - O teste do app instalado no celular, do passo 8, também acontece aqui, porque depende do site publicado.
